@@ -1,1424 +1,1610 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Universal Start Page</title>
-  <style>
-    :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-hover: #283548;
-      --border: #334155;
-      --text: #f8fafc;
-      --text-muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-hover: #0284c7;
-      --green: #22c55e;
-      --red: #ef4444;
-      --amber: #f59e0b;
-      --radius: 12px;
-      --shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-
-    body {
-      background-color: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 16px 20px 32px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-
-    /* Header & Status Bar */
-    .top-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 13px;
-      color: var(--text-muted);
-      padding: 0 4px;
-    }
-
-    .meta-actions {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .pill-btn {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .pill-btn:hover {
-      color: var(--text);
-      border-color: var(--accent);
-    }
-
-    /* Cards & Sections */
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px 16px;
-      box-shadow: var(--shadow);
-    }
-
-    .section-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-
-    .section-title {
-      font-size: 14px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-muted);
-    }
-
-    .section-sub {
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    /* Search Boxes */
-    .search-form {
-      display: flex;
-      gap: 8px;
-      width: 100%;
-    }
-
-    .search-input {
-      flex: 1;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 10px 14px;
-      border-radius: 8px;
-      font-size: 14px;
-      outline: none;
-      transition: border-color 0.15s ease;
-    }
-
-    .search-input:focus {
-      border-color: var(--accent);
-    }
-
-    .search-btn {
-      background: var(--accent);
-      color: #0f172a;
-      font-weight: 600;
-      border: none;
-      border-radius: 8px;
-      padding: 0 16px;
-      font-size: 14px;
-      cursor: pointer;
-      transition: background 0.15s ease;
-      white-space: nowrap;
-    }
-
-    .search-btn:hover {
-      background: #7dd3fc;
-    }
-
-    /* 9-Day Weather Section */
-    .weather-grid {
-      display: grid;
-      grid-template-columns: repeat(9, 1fr);
-      gap: 10px;
-    }
-
-    .weather-tile {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 8px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      transition: transform 0.15s ease, border-color 0.15s ease;
-    }
-
-    .weather-tile:hover {
-      border-color: var(--accent);
-      transform: translateY(-2px);
-    }
-
-    .w-day {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    .w-date {
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
-    .w-icon {
-      font-size: 24px;
-      line-height: 1.2;
-      margin: 2px 0;
-    }
-
-    .w-desc {
-      font-size: 11px;
-      color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 100%;
-    }
-
-    .w-temp {
-      font-size: 13px;
-      font-weight: 600;
-    }
-
-    .w-temp .hi {
-      color: var(--amber);
-    }
-
-    .w-temp .lo {
-      color: var(--accent);
-    }
-
-    /* Desktop 3-Column Grid */
-    .main-grid {
-      display: grid;
-      grid-template-columns: 1fr 1.25fr 1.15fr;
-      gap: 18px;
-      align-items: start;
-    }
-
-    .col-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    /* Useful Websites Grid (Desktop Only) */
-    .sites-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-
-    .site-tile {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      text-decoration: none;
-      color: var(--text);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      transition: all 0.15s ease;
-      position: relative;
-    }
-
-    .site-tile:hover {
-      background: var(--surface-hover);
-      border-color: var(--accent);
-      transform: translateY(-1px);
-    }
-
-    .site-icon {
-      width: 28px;
-      height: 28px;
-      border-radius: 6px;
-      background: var(--surface);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      font-size: 13px;
-      color: var(--accent);
-      flex-shrink: 0;
-      overflow: hidden;
-    }
-
-    .site-icon img {
-      width: 20px;
-      height: 20px;
-      object-fit: contain;
-    }
-
-    .site-name {
-      font-size: 14px;
-      font-weight: 500;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* Market Indices & Oil */
-    .market-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-
-    .market-tile {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .market-tile:hover {
-      border-color: var(--accent);
-      background: var(--surface-hover);
-    }
-
-    .m-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .m-name {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    .m-symbol {
-      font-size: 11px;
-      color: var(--text-muted);
-      background: var(--surface);
-      padding: 2px 6px;
-      border-radius: 4px;
-    }
-
-    .m-price {
-      font-size: 18px;
-      font-weight: 700;
-      margin-top: 2px;
-    }
-
-    .m-change {
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-    .up { color: var(--green); }
-    .down { color: var(--red); }
-    .flat { color: var(--text-muted); }
-
-    /* Currency Converter */
-    .converter-box {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .conv-row {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .conv-select, .conv-input {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 9px 10px;
-      border-radius: 8px;
-      font-size: 14px;
-      width: 100%;
-      outline: none;
-    }
-
-    .conv-select:focus, .conv-input:focus {
-      border-color: var(--accent);
-    }
-
-    .swap-btn {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--accent);
-      border-radius: 8px;
-      width: 36px;
-      height: 36px;
-      cursor: pointer;
-      font-size: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .swap-btn:hover {
-      border-color: var(--accent);
-    }
-
-    .conv-result {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .conv-result-val {
-      font-size: 17px;
-      font-weight: 700;
-      color: var(--accent);
-    }
-
-    .conv-rate-note {
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    /* Currency Rates List/Grid */
-    .fx-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-
-    .fx-tile {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .fx-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .fx-code {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .fx-label {
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
-    .fx-vals {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      margin-top: 2px;
-      font-size: 13px;
-    }
-
-    .fx-line {
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .fx-unit {
-      color: var(--text-muted);
-      font-size: 12px;
-    }
-
-    .fx-num {
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    /* Bottom Action Buttons (Add / Edit / Remove) */
-    .crud-bar {
-      display: flex;
-      justify-content: flex-end;
-      gap: 6px;
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-    }
-
-    .crud-btn {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      font-size: 11px;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .crud-btn:hover {
-      color: var(--text);
-      border-color: var(--accent);
-    }
-
-    .crud-btn.remove:hover {
-      border-color: var(--red);
-      color: var(--red);
-    }
-
-    /* Modal Dialog */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.7);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 1000;
-      padding: 16px;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      width: 100%;
-      max-width: 420px;
-      padding: 20px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .modal h3 {
-      font-size: 16px;
-      color: var(--text);
-    }
-
-    .modal label {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .modal input, .modal select {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 9px 10px;
-      border-radius: 8px;
-      font-size: 14px;
-    }
-
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 6px;
-    }
-
-    .btn-secondary {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 8px 14px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 13px;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      border: none;
-      color: #0f172a;
-      font-weight: 600;
-      padding: 8px 14px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 13px;
-    }
-
-    /* ============================================================
-       RESPONSIVE LAYOUT: iPad & Mobile (<= 1024px)
-       ============================================================ */
-    @media (max-width: 1024px) {
-      body {
-        padding: 12px 12px 28px;
-        gap: 14px;
-        display: flex;
-        flex-direction: column;
-      }
-
-      /* Flatten main-grid so individual cards can be reordered vertically */
-      .main-grid, .col-stack {
-        display: contents;
-      }
-
-      /* Order on iPad & Mobile:
-         1. Top meta
-         2. Google Search Box (at the top)
-         3. 9-Day Weather Forecast (under Google search, 2-3 tiles swipeable)
-         4. Index/Stock/ETF/Commodity Search Box (under 9-day weather)
-         5. Market Indices (under search box, 2-3 tiles swipeable)
-         6. Currency Exchange Converter (under stock indices)
-         7. Currency Exchange Rates (under converter, 2-3 tiles swipeable)
-         - Useful websites hidden on iPad & Mobile
-      */
-      .top-meta { order: 1; }
-      #google-search-card { order: 2; }
-      #weather-card { order: 3; }
-      #market-search-card { order: 4; }
-      #market-list-card { order: 5; }
-      #fx-converter-card { order: 6; }
-      #fx-rates-card { order: 7; }
-      #websites-card { display: none !important; }
-
-      /* Swipeable horizontal carousels showing 2 to 3 tiles */
-      .weather-grid,
-      .market-grid,
-      .fx-grid {
-        display: flex;
-        overflow-x: auto;
-        scroll-snap-type: x mandatory;
-        gap: 10px;
-        padding-bottom: 6px;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
-      }
-
-      .weather-grid::-webkit-scrollbar,
-      .market-grid::-webkit-scrollbar,
-      .fx-grid::-webkit-scrollbar {
-        display: none;
-      }
-
-      /* Mobile phone: ~2.3 tiles visible so user sees there is more to swipe */
-      .weather-tile,
-      .market-tile,
-      .fx-tile {
-        flex: 0 0 calc(44% - 6px);
-        min-width: 135px;
-        scroll-snap-align: start;
-      }
-    }
-
-    /* iPad Portrait / Tablet (640px to 1024px): show 3 tiles clearly */
-    @media (min-width: 640px) and (max-width: 1024px) {
-      .weather-tile,
-      .market-tile,
-      .fx-tile {
-        flex: 0 0 calc(31.5% - 6px);
-        min-width: 170px;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>My Start Page</title>
+<script>
+  try {
+    var t = JSON.parse(localStorage.getItem('sp.theme'));
+    if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+    var tr = JSON.parse(localStorage.getItem('sp.tr.set.v1'));
+    if (tr && tr.hidden) document.documentElement.classList.add('tr-collapsed');
+  } catch (e) {}
+</script>
+<style>
+  :root{
+    --bg:#f2f4f8; --card:#ffffff; --tile:#f6f8fb; --text:#1b1f27; --muted:#667085;
+    --line:#e2e6ee; --accent:#2563eb; --accent-text:#ffffff; --danger:#dc2626;
+    --up:#16a34a; --down:#dc2626; --skeleton:#e6eaf1; --radius:14px; --gap:16px;
+  }
+  [data-theme="dark"]{
+    --bg:#0e1015; --card:#171a21; --tile:#1f232c; --text:#e8eaf0; --muted:#9aa3b2;
+    --line:#2a2f3a; --accent:#60a5fa; --accent-text:#0b1220; --skeleton:#2a2f3a;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0e1015; --card:#171a21; --tile:#1f232c; --text:#e8eaf0; --muted:#9aa3b2;
+      --line:#2a2f3a; --accent:#60a5fa; --accent-text:#0b1220; --skeleton:#2a2f3a;
+    }
+  }
+
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans TC",sans-serif;
+    -webkit-text-size-adjust:100%}
+  button,input,select{font:inherit;color:inherit}
+  a{color:inherit;text-decoration:none}
+  [hidden]{display:none!important}
+
+  .page{max-width:1500px;margin:0 auto;padding:16px max(16px, env(safe-area-inset-right)) 24px max(16px, env(safe-area-inset-left))}
+
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:var(--gap)}
+  .topbar h1{font-size:1.15rem;margin:0}
+  .topbar .date{color:var(--muted);font-size:.85rem}
+  .theme-btn{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;cursor:pointer;font-size:.85rem}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;min-width:0}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  .card-head h2{margin:0;font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+
+  /* ---------- Desktop layout ---------- */
+  .toprow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--gap);align-items:stretch}
+  .tr-collapsed .toprow{grid-template-columns:minmax(0,1fr)}
+  .cols{display:grid;grid-template-columns:minmax(250px,1fr) minmax(0,2.1fr) minmax(300px,1.25fr);
+    gap:var(--gap);margin-top:var(--gap);align-items:start}
+  .col{display:flex;flex-direction:column;gap:var(--gap);min-width:0}
+
+  /* ---------- Tiles ---------- */
+  .row{display:grid;gap:10px}
+  .tile{position:relative;background:var(--tile);border:1px solid var(--line);border-radius:12px;padding:10px;min-width:0;cursor:pointer;
+    transition:transform .12s ease, border-color .12s ease}
+  .tile:hover{border-color:var(--accent)}
+  .tile .x{display:none;position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:50%;
+    background:var(--danger);color:#fff;font-size:15px;line-height:1;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.3);z-index:2}
+  .mode-remove .tile .x{display:flex}
+  .mode-remove .tile{animation:wiggle .35s ease-in-out infinite alternate}
+  .mode-edit .tile{outline:2px dashed var(--accent);outline-offset:-2px}
+  @keyframes wiggle{from{transform:rotate(-.6deg)}to{transform:rotate(.6deg)}}
+
+  .t-title{font-weight:600;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .t-sub{color:var(--muted);font-size:.72rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .t-big{font-size:1.1rem;font-weight:700;margin-top:6px}
+  .t-line{display:flex;justify-content:space-between;gap:6px;font-size:.85rem;margin-top:4px}
+  .t-line span{color:var(--muted)}
+  .skel{display:inline-block;min-width:3.2em;height:.9em;border-radius:6px;background:var(--skeleton);vertical-align:middle;
+    animation:pulse 1.4s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.45}}
+  .up{color:var(--up)} .down{color:var(--down)}
+  .status{font-size:.72rem;color:var(--muted);margin-top:8px}
+  .link{border:none;background:none;color:var(--accent);cursor:pointer;padding:0;font-size:inherit;text-decoration:underline}
+
+  .loc{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .loc .place{font-weight:600;font-size:.9rem}
+  .chip-btn{border:1px solid var(--line);background:var(--tile);border-radius:999px;padding:3px 10px;font-size:.75rem;cursor:pointer;white-space:nowrap}
+  .chip-btn.on{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+
+  /* ---------- Weather ---------- */
+  .wx-controls{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+  .wx-search{position:relative;flex:1;min-width:150px}
+  .wx-search input{width:100%;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--tile);outline:none;font-size:.82rem}
+  .wx-search input:focus{border-color:var(--accent)}
+  .wx-results{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:20;background:var(--card);border:1px solid var(--line);
+    border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);overflow:hidden}
+  .wx-hit{display:block;width:100%;text-align:left;border:none;background:none;padding:9px 12px;cursor:pointer;font-size:.85rem}
+  .wx-hit:hover,.wx-hit:focus{background:var(--tile);outline:none}
+  .wx-empty{padding:9px 12px;font-size:.82rem;color:var(--muted)}
+  #wxRow{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding-bottom:6px}
+  #wxRow::-webkit-scrollbar{height:6px}
+  #wxRow::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px}
+  #wxRow > .tile{flex:0 0 calc((100% - 20px) / 3);scroll-snap-align:start}
+  .tr-collapsed #wxRow > .tile{flex-basis:calc((100% - 80px) / 9);min-width:96px}
+  .wx{text-align:center;cursor:default}
+  .wx .icon{height:44px;display:flex;align-items:center;justify-content:center;font-size:1.7rem;margin:6px 0;color:var(--muted)}
+  .wx .icon img{width:42px;height:42px}
+  .wx .temp{font-size:.9rem}
+  .wx .lo{color:var(--muted)}
+  .wx .rain{font-size:.7rem;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .wx .desc{font-size:.7rem;color:var(--muted);margin-top:4px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .tr-collapsed:not(.touch) .wx .desc{display:none}
+
+  /* ---------- Transport ---------- */
+  #transport{display:flex;flex-direction:column}
+  #transport.collapsed{padding-top:8px;padding-bottom:8px}
+  #transport.collapsed .card-head{margin-bottom:0}
+  #transport.collapsed #trMain,#transport.collapsed #trLang,#transport.collapsed #trRefresh{display:none}
+  #transport.abroad .tabs,#transport.abroad #trFavFoot{display:none}
+  .tabs{display:flex;gap:6px;margin-bottom:8px}
+  .tab{border:1px solid var(--line);background:transparent;border-radius:999px;padding:4px 12px;font-size:.78rem;cursor:pointer;color:var(--muted)}
+  .tab.on{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+  .tr-body{max-height:268px;overflow-y:auto;padding:6px 6px 0 2px}
+  .tr-stop{margin-bottom:10px}
+  .tr-stop-name{font-size:.8rem;font-weight:600;display:flex;justify-content:space-between;gap:8px;margin-bottom:4px}
+  .tr-stop-name span{color:var(--muted);font-weight:400;white-space:nowrap}
+  .tr-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 8px;border-radius:10px;
+    background:var(--tile);border:1px solid var(--line);margin-bottom:4px;font-size:.82rem;cursor:default}
+  .tr-row.tile{cursor:pointer}
+  .tr-row.none{opacity:.55}
+  .rt{min-width:44px;text-align:center;font-weight:700;border-radius:8px;padding:2px 6px;color:#fff;font-size:.8rem}
+  .co-KMB,.co-LWB{background:#d32f2f} .co-CTB{background:#f2a900;color:#1b1f27} .co-GMB{background:#0f8a4b}
+  .dest{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dest small{display:block;color:var(--muted);font-size:.7rem;overflow:hidden;text-overflow:ellipsis}
+  .eta{font-weight:600;white-space:nowrap;font-size:.8rem;text-align:right}
+  .tr-msg{font-size:.82rem;color:var(--muted);padding:10px 2px}
+  .tr-abroad{display:flex;flex-direction:column;gap:10px;align-items:flex-start;font-size:.85rem;color:var(--muted);padding:6px 0}
+
+  /* ---------- Search forms ---------- */
+  .search-form{display:flex;gap:8px}
+  .search-form input{flex:1;min-width:0;padding:11px 14px;border-radius:999px;border:1px solid var(--line);background:var(--tile);outline:none}
+  .search-form input:focus{border-color:var(--accent)}
+  .search-form button{border:none;border-radius:999px;padding:0 16px;background:var(--accent);color:var(--accent-text);cursor:pointer;font-weight:600}
+
+  /* ---------- Websites ---------- */
+  #sites .row{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
+  .site{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:12px 6px}
+  .site .ico{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+    background:var(--card);border:1px solid var(--line);overflow:hidden;font-weight:700}
+  .site .ico img{width:24px;height:24px}
+  .site .t-title{font-size:.78rem;font-weight:500;max-width:100%}
+
+  /* ---------- Markets + chart ---------- */
+  #mtiles .row{grid-template-columns:repeat(auto-fill,minmax(185px,1fr))}
+  /* TradingView's logo cannot be switched off, so the quote is shifted left and the logo area is clipped */
+  .mq .tv{position:relative;height:74px;overflow:hidden;margin-top:4px;pointer-events:none}
+  .mq .tv .tradingview-widget-container{position:absolute;top:-4px;left:-78px;width:calc(100% + 96px)!important}
+  .mq .tv iframe{pointer-events:none;width:100%!important}
+  .chart-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .chart-bar .sym{font-weight:700;font-size:.95rem}
+  .chart-bar .sym small{font-weight:400;color:var(--muted);margin-left:6px}
+  .chart-box{margin-top:8px;height:380px;border-radius:12px;border:1px solid var(--line);background:var(--tile);overflow:hidden}
+  .chart-box .tradingview-widget-container,.chart-box .tradingview-widget-container__widget{height:100%;width:100%}
+  .hk-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 12px 0}
+  .hk-price{font-size:1.6rem;font-weight:700}
+  .hk-cur{color:var(--muted);font-size:.8rem}
+  .hk-ranges{display:flex;gap:4px}
+  .hk-meta{font-size:.72rem;color:var(--muted);padding:4px 12px 0}
+  .hk-chart{padding:8px 12px 10px;height:calc(100% - 92px);display:flex;flex-direction:column}
+  .hk-svg{width:100%;flex:1;min-height:120px}
+  .hk-axis{display:flex;justify-content:space-between;font-size:.68rem;color:var(--muted);margin-top:4px}
+  .hk-tile{padding-top:4px}
+  .hk-tile .t-big{margin-top:2px}
+  .hk-note{font-size:.75rem;color:var(--muted);padding-top:14px}
+  .hk-panel{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+    text-align:center;padding:16px;font-size:.85rem;color:var(--muted)}
+  .hk-title{font-size:1.3rem;font-weight:700;color:var(--text)}
+  .hk-links{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+  .hk-links .mini{font-size:.82rem;padding:7px 14px;color:var(--text);background:var(--card)}
+
+  /* ---------- Converter + rates ---------- */
+  .conv{display:grid;gap:10px}
+  .conv label{font-size:.75rem;color:var(--muted);display:block;margin-bottom:4px}
+  .conv input,.conv select{width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--tile)}
+  .conv-pair{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:end}
+  .swap{border:1px solid var(--line);background:var(--tile);border-radius:10px;padding:8px 10px;cursor:pointer}
+  .conv-result{padding:12px;border-radius:12px;background:var(--tile);border:1px solid var(--line)}
+  .conv-result .big{font-size:1.25rem;font-weight:700}
+  .conv-result .note{font-size:.75rem;color:var(--muted);margin-top:4px}
+  #fxrates .row{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+  /* ---------- List buttons ---------- */
+  .list-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+  .hint{font-size:.72rem;color:var(--muted)}
+  .list-actions{display:flex;gap:6px;margin-left:auto}
+  .mini{font-size:.72rem;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+  .mini:hover{color:var(--text);border-color:var(--accent)}
+  .mini.active{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+
+  .footnote{margin-top:var(--gap);text-align:center;font-size:.72rem;color:var(--muted)}
+
+  /* ---------- Touch layout (iPad + phone) ---------- */
+  .touch .page{display:flex;flex-direction:column;gap:12px}
+  .touch .topbar{margin-bottom:0}
+  .touch .toprow,.touch .cols,.touch .col{display:contents}
+  .touch #transport{order:0}
+  .touch #gsearch{order:1}
+  .touch #weather{order:2}
+  .touch #mtiles{order:3}
+  .touch #msearch{order:4}
+  .touch #fxconv{order:5}
+  .touch #fxrates{order:6}
+  .touch .footnote{order:7}
+  .touch #sites{display:none}
+  .touch .chart-box{height:300px}
+  .touch .tr-body{max-height:320px}
+
+  .touch .swipe{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;
+    scrollbar-width:none;padding:8px 2px 4px;margin:-8px -2px 0}
+  .touch .swipe::-webkit-scrollbar{display:none}
+  .touch .swipe > .tile{flex:0 0 calc((100% - 10px) / 2.3);scroll-snap-align:start}
+  .touch #mtiles .swipe > .tile{min-width:175px}
+  .touch #wxRow > .tile{flex-basis:calc((100% - 10px) / 2.3);min-width:0}
+  .touch .wx-arrows{display:none}
+  @media (min-width:600px){
+    .touch .swipe > .tile,.touch #wxRow > .tile{flex-basis:calc((100% - 20px) / 3.3)}
+  }
+
+  /* ---------- Dialogs ---------- */
+  dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--text);padding:18px;width:min(440px, 92vw)}
+  dialog::backdrop{background:rgba(0,0,0,.45)}
+  dialog h3{margin:0 0 12px;font-size:1rem}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:4px}
+  .field input,.field select{width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--tile)}
+  .field .help{font-size:.72rem;color:var(--muted);margin-top:4px}
+  .inline{display:flex;gap:8px}
+  .inline input{flex:1}
+  .form-error{color:var(--danger);font-size:.8rem;min-height:1em;margin-bottom:8px}
+  .form-msg{color:var(--muted);font-size:.8rem;min-height:1em;margin-bottom:8px}
+  .form-msg.err{color:var(--danger)}
+  .dlg-actions{display:flex;justify-content:flex-end;gap:8px}
+  .btn{border-radius:10px;padding:8px 14px;cursor:pointer;border:1px solid var(--line);background:var(--tile);display:inline-block}
+  .btn.primary{background:var(--accent);color:var(--accent-text);border-color:var(--accent);font-weight:600}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+</style>
 </head>
 <body>
+<div class="page">
 
-  <!-- Top Bar -->
-  <div class="top-meta">
-    <div id="clock-display">Loading time...</div>
-    <div class="meta-actions">
-      <button class="pill-btn" id="btn-refresh" title="Refresh live data">Refresh</button>
-      <button class="pill-btn" id="btn-api-settings" title="Optional Finnhub API Key for real-time stock ticks">API Key</button>
-      <button class="pill-btn" id="btn-export" title="Backup settings">Export</button>
-      <button class="pill-btn" id="btn-import" title="Restore settings">Import</button>
+  <header class="topbar">
+    <div>
+      <h1>My Start Page</h1>
+      <div class="date" id="today"></div>
     </div>
+    <button class="theme-btn" id="themeBtn" type="button" title="Switch theme">◐ Auto</button>
+  </header>
+
+  <div class="toprow">
+    <!-- Transport (Hong Kong) -->
+    <section class="card" id="transport">
+      <div class="card-head">
+        <div class="loc"><h2>🚌 Transport</h2><span class="place" id="trPlace"></span></div>
+        <div class="loc">
+          <button class="chip-btn" id="trLang" type="button" title="English / 中文">中</button>
+          <button class="chip-btn" id="trRefresh" type="button" title="Refresh now">↻</button>
+          <button class="chip-btn" id="trToggle" type="button" title="Hide">−</button>
+        </div>
+      </div>
+      <div id="trMain">
+        <div class="tabs">
+          <button class="tab" type="button" data-tab="near">Nearby (KMB)</button>
+          <button class="tab" type="button" data-tab="fav">Favourites</button>
+        </div>
+        <div class="tr-body" id="trNear"></div>
+        <div class="tr-body" id="trFav" hidden></div>
+        <div class="list-foot" id="trFavFoot" hidden>
+          <span class="hint" id="trHint"></span>
+          <div class="list-actions" id="trActions">
+            <button class="mini" type="button" data-action="add">+ Add</button>
+            <button class="mini" type="button" data-action="edit">✎ Edit</button>
+            <button class="mini" type="button" data-action="remove">− Remove</button>
+          </div>
+        </div>
+        <div class="status" id="trStatus"></div>
+      </div>
+    </section>
+
+    <!-- 9-day weather -->
+    <section class="card" id="weather">
+      <div class="card-head">
+        <div class="loc"><h2>9-day forecast</h2><span class="place" id="wxPlace">📍 Hong Kong</span></div>
+        <div class="loc wx-arrows">
+          <button class="chip-btn" id="wxPrev" type="button" title="Earlier days">‹</button>
+          <button class="chip-btn" id="wxNext" type="button" title="Later days">›</button>
+        </div>
+      </div>
+      <div class="wx-controls">
+        <div class="wx-search">
+          <input id="wxQ" type="search" placeholder="Search city…" autocomplete="off" aria-label="Search city">
+          <div class="wx-results" id="wxResults" hidden></div>
+        </div>
+        <button class="chip-btn" id="wxAuto" type="button" title="Detect where I am">📍 My location</button>
+        <button class="chip-btn" id="wxHK" type="button" title="Always show Hong Kong">Hong Kong</button>
+        <button class="chip-btn" id="wxCity" type="button" hidden>★</button>
+      </div>
+      <div class="row swipe" id="wxRow"></div>
+      <div class="status" id="wxStatus"></div>
+    </section>
   </div>
 
-  <!-- 9-Day Weather Forecast (Desktop: Top | Mobile/iPad: Under Google Search) -->
-  <section class="card" id="weather-card">
-    <div class="section-header">
-      <span class="section-title">9-Day Weather Forecast</span>
-      <span class="section-sub" id="weather-location">Hong Kong</span>
-    </div>
-    <div class="weather-grid" id="weather-container">
-      <!-- Populated by JS -->
-    </div>
-  </section>
-
-  <!-- Main 3-Column Desktop Grid (Flattened on Mobile/iPad via display: contents) -->
-  <main class="main-grid">
-
-    <!-- LEFT COLUMN (Desktop): Google Search + Useful Websites -->
-    <div class="col-stack">
-      <section class="card" id="google-search-card">
-        <div class="section-header">
-          <span class="section-title">Google Search</span>
-        </div>
-        <form class="search-form" action="https://www.google.com/search" method="GET" target="_blank">
-          <input type="text" name="q" class="search-input" placeholder="Search Google or type a URL..." autocomplete="off" />
-          <button type="submit" class="search-btn">Search</button>
+  <div class="cols">
+    <!-- LEFT -->
+    <div class="col">
+      <section class="card" id="gsearch">
+        <form class="search-form" id="gForm" action="https://www.google.com/search" method="get" target="_top" role="search">
+          <input id="q" name="q" type="search" placeholder="Search Google" autocomplete="off" aria-label="Search Google">
+          <button type="submit">Search</button>
         </form>
       </section>
 
-      <section class="card" id="websites-card">
-        <div class="section-header">
-          <span class="section-title">Useful Websites</span>
-        </div>
-        <div class="sites-grid" id="sites-container">
-          <!-- Populated by JS -->
-        </div>
-        <div class="crud-bar">
-          <button class="crud-btn" onclick="openCrudModal('sites', 'add')">Add</button>
-          <button class="crud-btn" onclick="openCrudModal('sites', 'edit')">Edit</button>
-          <button class="crud-btn remove" onclick="openCrudModal('sites', 'remove')">Remove</button>
+      <section class="card" id="sites" data-card="sites">
+        <div class="card-head"><h2>Websites</h2></div>
+        <div class="row" data-row="sites"></div>
+        <div class="list-foot">
+          <span class="hint" data-hint="sites"></span>
+          <div class="list-actions" data-list="sites">
+            <button class="mini" type="button" data-action="add">+ Add</button>
+            <button class="mini" type="button" data-action="edit">✎ Edit</button>
+            <button class="mini" type="button" data-action="remove">− Remove</button>
+          </div>
         </div>
       </section>
     </div>
 
-    <!-- MIDDLE COLUMN (Desktop): Market Search + Market Indices -->
-    <div class="col-stack">
-      <section class="card" id="market-search-card">
-        <div class="section-header">
-          <span class="section-title">Index / Stock / ETF / Commodity</span>
-          <span class="section-sub">Filter or Enter for Chart</span>
+    <!-- MIDDLE -->
+    <div class="col">
+      <section class="card" id="mtiles" data-card="markets">
+        <div class="card-head"><h2>Markets</h2></div>
+        <div class="row swipe" data-row="markets"></div>
+        <div class="status">Prices from TradingView and Tencent Finance · may be delayed about 15 min · tap a tile to see its chart</div>
+        <div class="list-foot">
+          <span class="hint" data-hint="markets"></span>
+          <div class="list-actions" data-list="markets">
+            <button class="mini" type="button" data-action="add">+ Add</button>
+            <button class="mini" type="button" data-action="edit">✎ Edit</button>
+            <button class="mini" type="button" data-action="remove">− Remove</button>
+          </div>
         </div>
-        <form class="search-form" id="market-search-form">
-          <input type="text" id="market-search-input" class="search-input" placeholder="Filter tiles or type symbol (e.g. NVDA, VOO, HSI)..." autocomplete="off" />
-          <button type="submit" class="search-btn">Chart</button>
+      </section>
+
+      <section class="card" id="msearch">
+        <div class="card-head"><h2>Index / Stock / ETF / Commodity</h2></div>
+        <form class="search-form" id="mForm">
+          <input id="mInput" type="search" placeholder="e.g. 0700, 9988, AAPL, SPY, GOLD, HSI" autocomplete="off" aria-label="Search symbol">
+          <button type="submit">Show</button>
         </form>
-      </section>
-
-      <section class="card" id="market-list-card">
-        <div class="section-header">
-          <span class="section-title">Market Indices & Oil</span>
-          <span class="section-sub" id="market-status">Live / Reference</span>
+        <div class="chart-bar">
+          <div class="sym" id="chartSym">—</div>
+          <button class="mini" type="button" id="chartAdd">+ Add to Markets</button>
         </div>
-        <div class="market-grid" id="market-container">
-          <!-- Populated by JS -->
-        </div>
-        <div class="crud-bar">
-          <button class="crud-btn" onclick="openCrudModal('markets', 'add')">Add</button>
-          <button class="crud-btn" onclick="openCrudModal('markets', 'edit')">Edit</button>
-          <button class="crud-btn remove" onclick="openCrudModal('markets', 'remove')">Remove</button>
-        </div>
+        <div class="chart-box" id="chartBox"></div>
       </section>
     </div>
 
-    <!-- RIGHT COLUMN (Desktop): Currency Converter + Currency Exchange Rates -->
-    <div class="col-stack">
-      <section class="card" id="fx-converter-card">
-        <div class="section-header">
-          <span class="section-title">Currency Converter</span>
-          <span class="section-sub" id="fx-updated">Live Rates</span>
-        </div>
-        <div class="converter-box">
-          <input type="number" id="conv-amount" class="conv-input" value="100" min="0" step="any" placeholder="Enter amount" />
-          <div class="conv-row">
-            <select id="conv-from" class="conv-select"></select>
-            <button type="button" class="swap-btn" id="conv-swap" title="Swap currencies">⇄</button>
-            <select id="conv-to" class="conv-select"></select>
+    <!-- RIGHT -->
+    <div class="col">
+      <section class="card" id="fxconv">
+        <div class="card-head"><h2>Currency converter</h2></div>
+        <div class="conv">
+          <div>
+            <label for="cAmt">Amount</label>
+            <input id="cAmt" type="number" inputmode="decimal" min="0" step="any">
+          </div>
+          <div class="conv-pair">
+            <div><label for="cFrom">From</label><select id="cFrom"></select></div>
+            <button class="swap" id="cSwap" type="button" title="Swap">⇄</button>
+            <div><label for="cTo">To</label><select id="cTo"></select></div>
           </div>
           <div class="conv-result">
-            <span class="conv-rate-note" id="conv-rate-text">1 USD = 7.78 HKD</span>
-            <span class="conv-result-val" id="conv-output">778.00</span>
+            <div class="big" id="cResult">—</div>
+            <div class="note" id="cNote">Waiting for live rates…</div>
           </div>
         </div>
       </section>
 
-      <section class="card" id="fx-rates-card">
-        <div class="section-header">
-          <span class="section-title">Exchange Rates (USD & HKD)</span>
-        </div>
-        <div class="fx-grid" id="fx-container">
-          <!-- Populated by JS -->
-        </div>
-        <div class="crud-bar">
-          <button class="crud-btn" onclick="openCrudModal('fx', 'add')">Add</button>
-          <button class="crud-btn" onclick="openCrudModal('fx', 'edit')">Edit</button>
-          <button class="crud-btn remove" onclick="openCrudModal('fx', 'remove')">Remove</button>
+      <section class="card" id="fxrates" data-card="rates">
+        <div class="card-head"><h2>Exchange rates</h2></div>
+        <div class="row swipe" data-row="rates"></div>
+        <div class="status" id="fxStatus"></div>
+        <div class="list-foot">
+          <span class="hint" data-hint="rates"></span>
+          <div class="list-actions" data-list="rates">
+            <button class="mini" type="button" data-action="add">+ Add</button>
+            <button class="mini" type="button" data-action="edit">✎ Edit</button>
+            <button class="mini" type="button" data-action="remove">− Remove</button>
+          </div>
         </div>
       </section>
-    </div>
-
-  </main>
-
-  <!-- Modal for Add / Edit / Remove / Settings -->
-  <div class="modal-backdrop" id="modal-backdrop">
-    <div class="modal">
-      <h3 id="modal-title">Manage Item</h3>
-      <div id="modal-body" style="display:flex; flex-direction:column; gap:10px;"></div>
-      <div class="modal-actions">
-        <button type="button" class="btn-secondary" onclick="closeModal()">Cancel</button>
-        <button type="button" class="btn-primary" id="modal-confirm-btn">Save</button>
-      </div>
     </div>
   </div>
 
-  <input type="file" id="import-file-input" accept=".json" style="display:none;" />
+  <div class="footnote">Live data: Hong Kong Observatory · Open-Meteo · HK Transport Department open data · open.er-api.com · CoinGecko · gold-api.com · TradingView · Tencent Finance<br>Your lists and settings are saved in this browser</div>
+</div>
 
-  <script>
-    /* ============================================================
-       DEFAULT DATA & STORAGE
-       ============================================================ */
-    const STORAGE_KEY = 'universal_start_page_v1';
+<!-- Add / Edit dialog (websites, markets, rates) -->
+<dialog id="editor">
+  <form id="editorForm" novalidate>
+    <h3 id="editorTitle">Add</h3>
+    <div id="editorFields"></div>
+    <div class="form-error" id="editorError"></div>
+    <div class="dlg-actions">
+      <button class="btn" type="button" id="editorCancel">Cancel</button>
+      <button class="btn primary" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
 
-    const DEFAULT_DATA = {
-      apiKey: '',
-      sites: [
-        { name: 'Gemini', url: 'https://gemini.google.com' },
-        { name: 'Google Map', url: 'https://maps.google.com' },
-        { name: 'YouTube', url: 'https://www.youtube.com' },
-        { name: 'YouTube Music', url: 'https://music.youtube.com' },
-        { name: 'Instagram', url: 'https://www.instagram.com' },
-        { name: 'Google Flight', url: 'https://www.google.com/travel/flights' },
-        { name: 'Agoda', url: 'https://www.agoda.com' },
-        { name: 'TradingView', url: 'https://www.tradingview.com' }
-      ],
-      markets: [
-        { name: 'S&P 500', symbol: 'SPX', tvSymbol: 'SP:SPX', price: '5,998.74', change: '+0.42%', dir: 'up' },
-        { name: 'Dow Jones', symbol: 'DJI', tvSymbol: 'DJ:DJI', price: '44,722.06', change: '+0.28%', dir: 'up' },
-        { name: 'Nasdaq', symbol: 'IXIC', tvSymbol: 'NASDAQ:IXIC', price: '19,060.48', change: '+0.61%', dir: 'up' },
-        { name: 'Hang Seng Index', symbol: 'HSI', tvSymbol: 'HSI:HSI', price: '19,423.61', change: '-0.35%', dir: 'down' },
-        { name: 'London Brent Oil', symbol: 'BRENT', tvSymbol: 'TVC:UKOIL', price: '72.84', change: '-0.54%', dir: 'down' },
-        { name: 'New York WTI Oil', symbol: 'WTI', tvSymbol: 'TVC:USOIL', price: '68.72', change: '-0.49%', dir: 'down' }
-      ],
-      fxItems: [
-        { code: 'USD', name: 'US Dollar', type: 'fiat' },
-        { code: 'EUR', name: 'Euro', type: 'fiat' },
-        { code: 'JPY', name: 'Japanese Yen', type: 'fiat' },
-        { code: 'GBP', name: 'British Pound', type: 'fiat' },
-        { code: 'KRW', name: 'South Korean Won', type: 'fiat' },
-        { code: 'TWD', name: 'New Taiwan Dollar (NTD)', type: 'fiat' },
-        { code: 'CNY', name: 'Chinese Yuan (RMB)', type: 'fiat' },
-        { code: 'GOLD', name: 'Gold (oz)', type: 'commodity' },
-        { code: 'BTC', name: 'Bitcoin', type: 'crypto' }
-      ]
-    };
+<!-- Add / Edit favourite bus stop -->
+<dialog id="busDlg">
+  <form id="busForm" novalidate>
+    <h3 id="busTitle">Add favourite stop</h3>
+    <div class="field">
+      <label for="bOp">Operator</label>
+      <select id="bOp">
+        <option value="KMB">KMB / Long Win</option>
+        <option value="CTB">Citybus</option>
+        <option value="GMB">Green minibus</option>
+      </select>
+    </div>
+    <div class="field" id="bRegWrap" hidden>
+      <label for="bReg">Minibus area</label>
+      <select id="bReg">
+        <option value="HKI">Hong Kong Island</option>
+        <option value="KLN">Kowloon</option>
+        <option value="NT">New Territories</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="bRoute">Route number</label>
+      <div class="inline">
+        <input id="bRoute" type="text" placeholder="e.g. 1A, 2X, A11, 40M" autocomplete="off">
+        <button class="btn" type="button" id="bFind">Find</button>
+      </div>
+    </div>
+    <div class="field" id="bDirWrap" hidden>
+      <label for="bDir">Direction</label>
+      <select id="bDir"></select>
+    </div>
+    <div class="field" id="bStopWrap" hidden>
+      <label for="bStop">Stop</label>
+      <select id="bStop"></select>
+    </div>
+    <div class="form-msg" id="busMsg"></div>
+    <div class="dlg-actions">
+      <button class="btn" type="button" id="busCancel">Cancel</button>
+      <button class="btn primary" type="submit" id="busSave" disabled>Save</button>
+    </div>
+  </form>
+</dialog>
 
-    let appState = loadState();
-    let liveRatesUSD = {
-      USD: 1,
-      HKD: 7.78,
-      EUR: 0.95,
-      JPY: 151.5,
-      GBP: 0.79,
-      KRW: 1395.0,
-      TWD: 32.5,
-      CNY: 7.24,
-      GOLD: 1 / 2650, // 1 USD = 1/2650 oz -> 1 oz = 2650 USD
-      BTC: 1 / 96500
-    };
+<script>
+(function(){
+  'use strict';
+  var $ = function(s, r){ return (r || document).querySelector(s); };
+  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+  var copy = function(o){ return JSON.parse(JSON.stringify(o)); };
+  var store = {
+    get: function(k, d){ try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch(e){ return d; } },
+    set: function(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+  };
+  var hhmm = function(t){ return new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit', minute:'2-digit'}); };
 
-    function loadState() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          return {
-            apiKey: parsed.apiKey || '',
-            sites: Array.isArray(parsed.sites) ? parsed.sites : DEFAULT_DATA.sites,
-            markets: Array.isArray(parsed.markets) ? parsed.markets : DEFAULT_DATA.markets,
-            fxItems: Array.isArray(parsed.fxItems) ? parsed.fxItems : DEFAULT_DATA.fxItems
-          };
-        }
-      } catch (e) {
-        console.warn('Could not load saved state:', e);
-      }
-      return JSON.parse(JSON.stringify(DEFAULT_DATA));
-    }
+  /* ---------- Layout: desktop vs touch (iPad + phone) ---------- */
+  var mq = window.matchMedia('(max-width: 1023px), (pointer: coarse)');
+  function applyLayout(){ document.documentElement.classList.toggle('touch', mq.matches); }
+  if (mq.addEventListener) mq.addEventListener('change', applyLayout); else mq.addListener(applyLayout);
+  applyLayout();
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-    }
+  /* ---------- Theme: Auto (device) -> Light -> Dark ---------- */
+  var THEMES = ['auto','light','dark'];
+  var LABEL = {auto:'◐ Auto', light:'☀ Light', dark:'☾ Dark'};
+  var theme = store.get('sp.theme','auto');
+  function applyTheme(t){
+    if (t === 'auto') delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = t;
+    $('#themeBtn').textContent = LABEL[t] || LABEL.auto;
+  }
+  applyTheme(theme);
+  $('#themeBtn').addEventListener('click', function(){
+    theme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
+    store.set('sp.theme', theme); applyTheme(theme);
+    document.dispatchEvent(new Event('sp-theme'));
+  });
 
-    /* ============================================================
-       CLOCK
-       ============================================================ */
-    function updateClock() {
-      const now = new Date();
-      const opts = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' };
-      document.getElementById('clock-display').textContent = now.toLocaleString('en-US', opts);
-    }
-    setInterval(updateClock, 15000);
-    updateClock();
+  $('#today').textContent = new Date().toLocaleDateString('en-GB',
+    {weekday:'long', day:'numeric', month:'long', year:'numeric'});
 
-    /* ============================================================
-       1. 9-DAY WEATHER FORECAST (Open-Meteo Free No-Key API)
-       ============================================================ */
-    const WEATHER_CODES = {
-      0: ['☀️', 'Clear'],
-      1: ['🌤️', 'Mainly Clear'],
-      2: ['⛅', 'Partly Cloudy'],
-      3: ['☁️', 'Overcast'],
-      45: ['🌫️', 'Fog'],
-      48: ['🌫️', 'Rime Fog'],
-      51: ['🌦️', 'Light Drizzle'],
-      53: ['🌦️', 'Drizzle'],
-      55: ['🌧️', 'Heavy Drizzle'],
-      61: ['🌧️', 'Light Rain'],
-      63: ['🌧️', 'Rain'],
-      65: ['⛈️', 'Heavy Rain'],
-      71: ['🌨️', 'Light Snow'],
-      73: ['🌨️', 'Snow'],
-      75: ['❄️', 'Heavy Snow'],
-      80: ['🌦️', 'Rain Showers'],
-      81: ['🌧️', 'Showers'],
-      82: ['⛈️', 'Heavy Showers'],
-      95: ['⛈️', 'Thunderstorm'],
-      96: ['⛈️', 'T-Storm Hail'],
-      99: ['⛈️', 'Heavy T-Storm']
-    };
+  /* ---------- Shared helpers: data requests + location ---------- */
+  function fetchJSON(url, ms){
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function(){ ctl.abort(); }, ms || 15000) : null;
+    return fetch(url, {cache:'no-store', signal: ctl ? ctl.signal : undefined}).then(function(r){
+      if (timer) clearTimeout(timer);
+      if (!r.ok) throw new Error('server replied ' + r.status);
+      return r.json();
+    }, function(e){
+      if (timer) clearTimeout(timer);
+      throw new Error(e && e.name === 'AbortError' ? 'timed out' : 'blocked or offline');
+    });
+  }
 
-    async function fetchWeather() {
-      const container = document.getElementById('weather-container');
-      const locLabel = document.getElementById('weather-location');
+  var posCache = null, posPromise = null;
+  function getPos(){
+    if (posCache && Date.now() - posCache.t < 2 * 60 * 1000) return Promise.resolve(posCache.c);
+    if (posPromise) return posPromise;
+    posPromise = new Promise(function(resolve, reject){
+      if (!navigator.geolocation) return reject(new Error('location is not supported'));
+      navigator.geolocation.getCurrentPosition(function(p){
+        posCache = {t:Date.now(), c:{lat:p.coords.latitude, lon:p.coords.longitude}};
+        resolve(posCache.c);
+      }, function(e){
+        reject(new Error(e && e.code === 1 ? 'location not allowed' : 'location not found'));
+      }, {timeout:12000, maximumAge:5 * 60 * 1000});
+    }).then(function(c){ posPromise = null; return c; }, function(e){ posPromise = null; throw e; });
+    return posPromise;
+  }
+  function inHK(lat, lon){ return lat > 22.13 && lat < 22.58 && lon > 113.82 && lon < 114.45; }
 
-      // Default coordinates: Hong Kong (22.3193, 114.1694)
-      let lat = 22.3193;
-      let lon = 114.1694;
-      let placeName = 'Hong Kong';
+  /* ---------- Currencies ---------- */
+  var CURRENCIES = [
+    ['USD','US dollar'],['HKD','Hong Kong dollar'],['EUR','Euro'],['JPY','Japanese yen'],
+    ['GBP','British pound'],['KRW','South Korean won'],['TWD','New Taiwan dollar (NTD)'],
+    ['CNY','Chinese yuan (RMB)'],['AUD','Australian dollar'],['CAD','Canadian dollar'],
+    ['CHF','Swiss franc'],['SGD','Singapore dollar'],['MYR','Malaysian ringgit'],['THB','Thai baht'],
+    ['NZD','New Zealand dollar'],['INR','Indian rupee'],['PHP','Philippine peso'],
+    ['IDR','Indonesian rupiah'],['VND','Vietnamese dong'],['MOP','Macau pataca'],
+    ['XAU','Gold (per troy ounce)'],['BTC','Bitcoin']
+  ];
+  function curName(c){ for (var i=0;i<CURRENCIES.length;i++) if (CURRENCIES[i][0]===c) return CURRENCIES[i][1]; return c; }
+  function curShort(c){ return c === 'XAU' ? 'Gold' : c === 'BTC' ? 'Bitcoin' : c; }
+  function unitWord(code, units){ return code === 'XAU' ? (units + ' oz') : (units.toLocaleString() + ' ' + code); }
 
-      const loadForecast = async (latitude, longitude, label) => {
+  var FX = store.get('sp.fx.cache.v1', null);
+  function usdPer(code){
+    if (!FX) return null;
+    if (code === 'USD') return 1;
+    if (code === 'BTC') return FX.btc || null;
+    if (code === 'XAU') return FX.gold || null;
+    var r = FX.rates && FX.rates[code];
+    return r ? 1 / r : null;
+  }
+  function fmt(n){
+    if (n == null || !isFinite(n)) return '—';
+    var a = Math.abs(n), d = a >= 1000 ? 0 : a >= 1 ? 2 : a >= 0.01 ? 4 : 6;
+    return n.toLocaleString('en-US', {minimumFractionDigits:Math.min(d,2), maximumFractionDigits:d});
+  }
+  function convert(amount, from, to){
+    var a = usdPer(from), b = usdPer(to);
+    return (a && b) ? amount * a / b : null;
+  }
+  function val(it, to){
+    if (it.code === to) return fmt(it.units);
+    var v = convert(it.units, it.code, to);
+    return v == null ? '<span class="skel"></span>' : fmt(v);
+  }
+
+  /* ---------- TradingView widget helper ---------- */
+  function tvTheme(){
+    var t = document.documentElement.dataset.theme;
+    if (t) return t;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  function tvWidget(box, type, cfg){
+    box.innerHTML = '<div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div></div>';
+    var sc = document.createElement('script');
+    sc.type = 'text/javascript'; sc.async = true;
+    sc.src = 'https://s3.tradingview.com/external-embedding/embed-widget-' + type + '.js';
+    sc.text = JSON.stringify(cfg);
+    box.firstChild.appendChild(sc);
+  }
+
+  /* ---------- Hong Kong stocks (Tencent Finance; TradingView does not allow HKEX in free embeds) ---------- */
+  function hkCode(symbol){
+    var m = /^HKEX:(\d{1,5})$/.exec(symbol || ''); return m ? parseInt(m[1], 10) : null;
+  }
+  function pad(n, w){ n = String(n); while (n.length < w) n = '0' + n; return n; }
+  function yahooHK(n){ return 'https://finance.yahoo.com/quote/' + pad(n,4) + '.HK'; }
+
+  var hkSeq = 0;
+  function hkLoad(n, count){
+    return new Promise(function(resolve, reject){
+      var v = 'hkData' + (++hkSeq) + '_' + Date.now(), code = 'hk' + pad(n,5);
+      var sc = document.createElement('script'), done = false;
+      var finish = function(err, value){
+        if (done) return; done = true;
+        try { delete window[v]; } catch(e){ window[v] = undefined; }
+        sc.remove(); err ? reject(err) : resolve(value);
+      };
+      sc.src = 'https://web.ifzq.gtimg.cn/appstock/app/hkfqkline/get?_var=' + v +
+               '&param=' + code + ',day,,,' + count + ',qfq&r=' + Math.random();
+      sc.onload = function(){
         try {
-          const url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&daily=weathercode,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=9`;
-          const res = await fetch(url);
-          const data = await res.json();
-          if (!data.daily) throw new Error('No daily weather data');
-
-          locLabel.textContent = label;
-          container.innerHTML = '';
-
-          data.daily.time.forEach((dateStr, idx) => {
-            const d = new Date(dateStr + 'T00:00:00');
-            const dayName = idx === 0 ? 'Today' : d.toLocaleDateString('en-US', { weekday: 'short' });
-            const dateShort = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-            const code = data.daily.weathercode[idx];
-            const [icon, desc] = WEATHER_CODES[code] || ['🌤️', 'Fair'];
-            const maxT = Math.round(data.daily.temperature_2m_max[idx]);
-            const minT = Math.round(data.daily.temperature_2m_min[idx]);
-
-            const tile = document.createElement('div');
-            tile.className = 'weather-tile';
-            tile.innerHTML = `
-              <div class="w-day">${dayName}</div>
-              <div class="w-date">${dateShort}</div>
-              <div class="w-icon">${icon}</div>
-              <div class="w-desc" title="${desc}">${desc}</div>
-              <div class="w-temp"><span class="hi">${maxT}°</span> / <span class="lo">${minT}°</span></div>
-            `;
-            container.appendChild(tile);
+          var d = window[v] && window[v].data && window[v].data[code];
+          if (!d) throw new Error('no data for this code');
+          var rows = d.qfqday || d.day || [];
+          var qt = d.qt && d.qt[code];
+          var bars = rows.map(function(r){ return {d:r[0], o:+r[1], c:+r[2], h:+r[3], l:+r[4]}; })
+                         .filter(function(b){ return b.c > 0; });
+          var price = qt ? +qt[3] : (bars.length ? bars[bars.length-1].c : NaN);
+          var prev  = qt ? +qt[4] : (bars.length > 1 ? bars[bars.length-2].c : NaN);
+          if (!(price > 0)) throw new Error('no price');
+          finish(null, {
+            name: qt && qt[1] ? qt[1] : pad(n,4) + '.HK',
+            price: price, prev: prev, chg: price - prev, pct: prev > 0 ? (price - prev) / prev * 100 : 0,
+            high: qt ? +qt[33] : NaN, low: qt ? +qt[34] : NaN,
+            time: qt && qt[30] ? qt[30] : (bars.length ? bars[bars.length-1].d : ''),
+            bars: bars
           });
-        } catch (err) {
-          console.error('Weather fetch error:', err);
-          container.innerHTML = '<div style="color:var(--text-muted);font-size:13px;">Weather temporarily unavailable. Click Refresh.</div>';
-        }
+        } catch(e){ finish(e); }
       };
+      sc.onerror = function(){ finish(new Error('blocked or offline')); };
+      setTimeout(function(){ finish(new Error('timed out')); }, 12000);
+      document.head.appendChild(sc);
+    });
+  }
+  function money(x){ return isFinite(x) ? x.toLocaleString('en-US',{minimumFractionDigits:2, maximumFractionDigits:3}) : '—'; }
+  function chgText(q){
+    return (q.chg >= 0 ? '+' : '') + money(q.chg) + ' (' + (q.pct >= 0 ? '+' : '') + q.pct.toFixed(2) + '%)';
+  }
+  function svgChart(bars){
+    if (bars.length < 2) return '<div class="hk-panel">Not enough history to draw a chart.</div>';
+    var W = 800, H = 260, P = 6, cs = bars.map(function(b){ return b.c; });
+    var mn = Math.min.apply(null, cs), mx = Math.max.apply(null, cs), rg = (mx - mn) || 1;
+    var x = function(i){ return P + i * (W - 2*P) / (bars.length - 1); };
+    var y = function(v){ return P + (mx - v) * (H - 2*P) / rg; };
+    var line = cs.map(function(v,i){ return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); }).join(' ');
+    var up = cs[cs.length-1] >= cs[0], col = up ? 'var(--up)' : 'var(--down)';
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" class="hk-svg">' +
+      '<defs><linearGradient id="hkg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + col + '" stop-opacity=".28"/>' +
+      '<stop offset="1" stop-color="' + col + '" stop-opacity="0"/></linearGradient></defs>' +
+      '<path d="' + line + ' L' + x(cs.length-1) + ' ' + H + ' L' + x(0) + ' ' + H + ' Z" fill="url(#hkg)"/>' +
+      '<path d="' + line + '" fill="none" stroke="' + col + '" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>' +
+      '<div class="hk-axis"><span>' + esc(bars[0].d) + '</span><span>Low ' + money(mn) + ' · High ' + money(mx) +
+      '</span><span>' + esc(bars[bars.length-1].d) + '</span></div>';
+  }
+  var HK_RANGES = [['1M',22],['3M',66],['6M',130],['1Y',250],['3Y',750]];
+  var hkRange = store.get('sp.hkRange', '6M');
+  function showHK(n){
+    var box = $('#chartBox');
+    box.innerHTML = '<div class="hk-panel"><span class="skel" style="width:60%;height:1.2em"></span>Loading ' + pad(n,4) + '.HK…</div>';
+    var cnt = 250; HK_RANGES.forEach(function(r){ if (r[0] === hkRange) cnt = r[1]; });
+    hkLoad(n, cnt).then(function(q){
+      if (current.symbol !== 'HKEX:' + n) return;
+      $('#chartSym').innerHTML = esc(q.name) + '<small>' + pad(n,4) + '.HK</small>';
+      box.innerHTML =
+        '<div class="hk-head"><div><span class="hk-price">' + money(q.price) + '</span> <span class="hk-cur">HKD</span> ' +
+        '<b class="' + (q.chg >= 0 ? 'up' : 'down') + '">' + chgText(q) + '</b></div>' +
+        '<div class="hk-ranges">' + HK_RANGES.map(function(r){
+          return '<button type="button" class="mini' + (r[0] === hkRange ? ' active' : '') + '" data-r="' + r[0] + '">' + r[0] + '</button>';
+        }).join('') + '</div></div>' +
+        '<div class="hk-meta">Day high ' + money(q.high) + ' · Day low ' + money(q.low) + ' · ' + esc(q.time) +
+        ' · Source: Tencent Finance (may be delayed) · <a class="link" target="_blank" rel="noopener" href="' +
+        esc(yahooHK(n)) + '">Yahoo Finance ↗</a></div>' +
+        '<div class="hk-chart">' + svgChart(q.bars) + '</div>';
+      Array.prototype.forEach.call(box.querySelectorAll('[data-r]'), function(b){
+        b.addEventListener('click', function(){ hkRange = b.dataset.r; store.set('sp.hkRange', hkRange); showHK(n); });
+      });
+    }).catch(function(err){
+      box.innerHTML = '<div class="hk-panel"><div class="hk-title">' + pad(n,4) + '.HK</div>' +
+        '<div>Could not load the live price (' + esc(err.message) + '). The network may be blocking it.</div>' +
+        '<div class="hk-links"><button class="mini" type="button" id="hkRetry">Retry</button>' +
+        '<a class="mini" target="_blank" rel="noopener" href="' + esc(yahooHK(n)) + '">Open in Yahoo Finance ↗</a></div></div>';
+      $('#hkRetry').addEventListener('click', function(){ showHK(n); });
+    });
+  }
 
-      // Load HK immediately for fast render, then refine if browser geolocation is permitted
-      await loadForecast(lat, lon, placeName);
-
-      if ('geolocation' in navigator) {
-        navigator.geolocation.getCurrentPosition(
-          (pos) => {
-            const uLat = pos.coords.latitude.toFixed(4);
-            const uLon = pos.coords.longitude.toFixed(4);
-            // Only refetch if significantly away from default HK
-            if (Math.abs(uLat - lat) > 0.5 || Math.abs(uLon - lon) > 0.5) {
-              loadForecast(uLat, uLon, `Local (${uLat}, ${uLon})`);
-            }
-          },
-          () => {},
-          { timeout: 4000 }
-        );
+  /* ---------- Editable lists: websites, markets, exchange rates ---------- */
+  var LISTS = {
+    sites: {
+      key:'sp.sites.v1', noun:'website',
+      defaults:[
+        {name:'Gemini', url:'https://gemini.google.com'},
+        {name:'Google Maps', url:'https://www.google.com/maps'},
+        {name:'YouTube', url:'https://www.youtube.com'},
+        {name:'YouTube Music', url:'https://music.youtube.com'},
+        {name:'Instagram', url:'https://www.instagram.com'},
+        {name:'Google Flights', url:'https://www.google.com/travel/flights'},
+        {name:'Agoda', url:'https://www.agoda.com'},
+        {name:'TradingView', url:'https://www.tradingview.com'}
+      ],
+      fields:[
+        {id:'name', label:'Name', type:'text', ph:'e.g. Gemini'},
+        {id:'url', label:'Web address', type:'text', ph:'e.g. gemini.google.com'}
+      ],
+      label:function(it){ return it.name; },
+      clean:function(v){
+        if (!v.name.trim()) throw 'Please enter a name.';
+        var u = v.url.trim();
+        if (!u) throw 'Please enter a web address.';
+        if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+        try { new URL(u); } catch(e){ throw 'That web address does not look right.'; }
+        return {name:v.name.trim(), url:u};
+      },
+      tile:function(it){
+        var host = ''; try { host = new URL(it.url).hostname; } catch(e){}
+        var a = document.createElement('a');
+        a.className = 'site'; a.href = it.url; a.title = it.url; a.target = '_top';
+        a.innerHTML = '<span class="ico"><img alt="" loading="lazy" src="https://www.google.com/s2/favicons?sz=64&domain=' +
+          encodeURIComponent(host) + '"></span><span class="t-title">' + esc(it.name) + '</span>';
+        var img = a.querySelector('img');
+        img.addEventListener('error', function(){ img.parentNode.textContent = (it.name || '?').charAt(0).toUpperCase(); });
+        return a;
       }
-    }
-
-    /* ============================================================
-       2. USEFUL WEBSITES (Desktop Left Under Google Search)
-       ============================================================ */
-    function renderSites() {
-      const container = document.getElementById('sites-container');
-      container.innerHTML = '';
-
-      appState.sites.forEach((site) => {
-        let domain = '';
-        try {
-          domain = new URL(site.url).hostname;
-        } catch (e) {
-          domain = site.url;
+    },
+    markets: {
+      key:'sp.markets.v1', noun:'market item',
+      defaults:[
+        {name:'S&P 500', symbol:'FOREXCOM:SPXUSD'},
+        {name:'Dow Jones', symbol:'FOREXCOM:DJI'},
+        {name:'Nasdaq 100', symbol:'FOREXCOM:NSXUSD'},
+        {name:'Hang Seng', symbol:'HSI:HSI'},
+        {name:'Brent oil (London)', symbol:'TVC:UKOIL'},
+        {name:'WTI oil (New York)', symbol:'TVC:USOIL'}
+      ],
+      fields:[
+        {id:'name', label:'Display name', type:'text', ph:'e.g. Tencent'},
+        {id:'symbol', label:'Symbol', type:'text', ph:'e.g. HKEX:700 or NASDAQ:AAPL',
+         help:'TradingView format EXCHANGE:SYMBOL. Hong Kong stocks: HKEX:700 (Tencent), HKEX:9988 (Alibaba).'}
+      ],
+      label:function(it){ return it.name; },
+      clean:function(v){
+        if (!v.name.trim()) throw 'Please enter a display name.';
+        if (!v.symbol.trim()) throw 'Please enter a symbol.';
+        return {name:v.name.trim(), symbol:v.symbol.trim().toUpperCase()};
+      },
+      tile:function(it){
+        var d = document.createElement('div');
+        d.className = 'mq';
+        d.innerHTML = '<div class="t-title">' + esc(it.name) + '</div>' +
+          '<div class="t-sub">' + esc(it.symbol) + '</div><div class="tv"></div>';
+        var box = d.querySelector('.tv'), n = hkCode(it.symbol);
+        if (n != null){
+          box.innerHTML = '<div class="hk-tile"><span class="skel"></span></div>';
+          hkLoad(n, 2).then(function(q){
+            box.innerHTML = '<div class="hk-tile"><div class="t-big">' + money(q.price) + '</div>' +
+              '<div class="' + (q.chg >= 0 ? 'up' : 'down') + '" style="font-size:.8rem">' + chgText(q) + '</div></div>';
+          }).catch(function(){ box.innerHTML = '<div class="hk-note">Price not available</div>'; });
+        } else {
+          tvWidget(box, 'single-quote', {symbol:it.symbol, width:'100%', isTransparent:true, colorTheme:tvTheme(), locale:'en'});
         }
-        const faviconUrl = `https://www.google.com/s2/favicons?domain=${domain}&sz=64`;
-
-        const a = document.createElement('a');
-        a.className = 'site-tile';
-        a.href = site.url.startsWith('http') ? site.url : 'https://' + site.url;
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-        a.innerHTML = `
-          <div class="site-icon">
-            <img src="${faviconUrl}" alt="" onerror="this.style.display='none'; this.parentElement.textContent='${site.name.charAt(0).toUpperCase()}';" />
-          </div>
-          <span class="site-name">${escapeHtml(site.name)}</span>
-        `;
-        container.appendChild(a);
-      });
-    }
-
-    /* ============================================================
-       3. MARKET INDICES & SEARCH
-       ============================================================ */
-    function renderMarkets(filterText = '') {
-      const container = document.getElementById('market-container');
-      container.innerHTML = '';
-      const q = filterText.trim().toLowerCase();
-
-      const filtered = appState.markets.filter(
-        (m) => m.name.toLowerCase().includes(q) || m.symbol.toLowerCase().includes(q)
-      );
-
-      if (filtered.length === 0) {
-        container.innerHTML = `<div style="grid-column:1/-1;color:var(--text-muted);font-size:13px;">No matching tile. Press Enter to open TradingView chart for "${escapeHtml(filterText)}".</div>`;
-        return;
+        return d;
+      },
+      open:function(it){ setChart(it.name, it.symbol); }
+    },
+    rates: {
+      key:'sp.rates.v1', noun:'currency',
+      defaults:[
+        {code:'USD', units:1},{code:'EUR', units:1},{code:'JPY', units:100},{code:'GBP', units:1},
+        {code:'KRW', units:1000},{code:'TWD', units:1},{code:'CNY', units:1},
+        {code:'XAU', units:1},{code:'BTC', units:1}
+      ],
+      fields:[
+        {id:'code', label:'Currency', type:'select', options:CURRENCIES},
+        {id:'units', label:'Show the price of how many units?', type:'number', ph:'1',
+         help:'Example: 100 for JPY, 1000 for KRW, 1 for most others.'}
+      ],
+      label:function(it){ return curShort(it.code); },
+      clean:function(v){
+        var u = Number(v.units || 1);
+        if (!(u > 0)) throw 'Units must be more than 0.';
+        return {code:v.code, units:u};
+      },
+      tile:function(it){
+        var d = document.createElement('div');
+        d.innerHTML = '<div class="t-title">' + esc(curShort(it.code)) + '</div>' +
+          '<div class="t-sub">' + esc(unitWord(it.code, it.units)) + ' · ' + esc(curName(it.code)) + '</div>' +
+          '<div class="t-line"><span>USD</span><b>' + val(it, 'USD') + '</b></div>' +
+          '<div class="t-line"><span>HKD</span><b>' + val(it, 'HKD') + '</b></div>' +
+          (it.code === 'BTC' && FX && FX.btcChg != null ?
+            '<div class="t-line"><span>24h</span><b class="' + (FX.btcChg >= 0 ? 'up' : 'down') + '">' +
+            (FX.btcChg >= 0 ? '+' : '') + FX.btcChg.toFixed(2) + '%</b></div>' : '');
+        return d;
       }
-
-      filtered.forEach((item) => {
-        const tile = document.createElement('div');
-        tile.className = 'market-tile';
-        tile.title = `Click to open ${item.name} chart on TradingView`;
-        tile.onclick = () => {
-          const sym = encodeURIComponent(item.tvSymbol || item.symbol);
-          window.open(`https://www.tradingview.com/chart/?symbol=${sym}`, '_blank');
-        };
-
-        const dirClass = item.dir === 'up' ? 'up' : item.dir === 'down' ? 'down' : 'flat';
-        tile.innerHTML = `
-          <div class="m-top">
-            <span class="m-name">${escapeHtml(item.name)}</span>
-            <span class="m-symbol">${escapeHtml(item.symbol)}</span>
-          </div>
-          <div class="m-price">${escapeHtml(item.price)}</div>
-          <div class="m-change ${dirClass}">${escapeHtml(item.change)}</div>
-        `;
-        container.appendChild(tile);
-      });
     }
+  };
 
-    // Live filter as user types, open TradingView on Enter
-    document.getElementById('market-search-input').addEventListener('input', (e) => {
-      renderMarkets(e.target.value);
+  var data = {}, mode = {};
+  var HINTS = { edit:'Tap an item to edit it', remove:'Tap an item to remove it' };
+
+  function render(k){
+    var cfg = LISTS[k], row = $('[data-row="' + k + '"]');
+    row.innerHTML = '';
+    data[k].forEach(function(it, i){
+      var el = cfg.tile(it);
+      el.classList.add('tile');
+      el.dataset.index = i;
+      var x = document.createElement('span'); x.className = 'x'; x.textContent = '×';
+      el.appendChild(x);
+      row.appendChild(el);
+    });
+  }
+  function modeButtons(btnBox, hintEl, m){
+    Array.prototype.forEach.call(btnBox.querySelectorAll('button'), function(b){
+      var a = b.dataset.action, on = (a === m);
+      b.classList.toggle('active', on);
+      if (a === 'edit') b.textContent = on ? '✓ Done' : '✎ Edit';
+      if (a === 'remove') b.textContent = on ? '✓ Done' : '− Remove';
+    });
+    hintEl.textContent = HINTS[m] || '';
+  }
+  function setMode(k, m){
+    mode[k] = m;
+    var card = $('[data-card="' + k + '"]');
+    card.classList.toggle('mode-edit', m === 'edit');
+    card.classList.toggle('mode-remove', m === 'remove');
+    modeButtons($('[data-list="' + k + '"]'), $('[data-hint="' + k + '"]'), m);
+  }
+
+  Object.keys(LISTS).forEach(function(k){
+    data[k] = store.get(LISTS[k].key, copy(LISTS[k].defaults));
+    if (k === 'markets') data[k].forEach(function(m){ if (m.symbol === 'TVC:HSI') m.symbol = 'HSI:HSI'; });
+    render(k); setMode(k, 'normal');
+
+    $('[data-row="' + k + '"]').addEventListener('click', function(e){
+      var t = e.target.closest('.tile'); if (!t) return;
+      var i = Number(t.dataset.index), it = data[k][i];
+      if (mode[k] === 'edit'){ e.preventDefault(); openEditor(k, i); }
+      else if (mode[k] === 'remove'){
+        e.preventDefault();
+        if (confirm('Remove "' + LISTS[k].label(it) + '"?')){
+          data[k].splice(i, 1); store.set(LISTS[k].key, data[k]); render(k);
+        }
+      } else if (LISTS[k].open){ LISTS[k].open(it); }
     });
 
-    document.getElementById('market-search-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const val = document.getElementById('market-search-input').value.trim();
-      if (!val) return;
-      window.open(`https://www.tradingview.com/symbols/${encodeURIComponent(val.toUpperCase())}/`, '_blank');
-    });
-
-    // Optional live quote fetcher if user supplies a free Finnhub API key
-    async function fetchMarketQuotes() {
-      if (!appState.apiKey) {
-        document.getElementById('market-status').textContent = 'Click tile for Live Chart';
-        return;
-      }
-      document.getElementById('market-status').textContent = 'Updating...';
-      // Map common index/commodity symbols to Finnhub ETF/CFD proxies if needed
-      const proxyMap = {
-        SPX: 'SPY',
-        DJI: 'DIA',
-        IXIC: 'QQQ',
-        HSI: 'EWH',
-        BRENT: 'BNO',
-        WTI: 'USO'
-      };
-
-      for (let item of appState.markets) {
-        const querySym = proxyMap[item.symbol.toUpperCase()] || item.symbol.toUpperCase();
-        try {
-          const res = await fetch(`https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(querySym)}&token=${encodeURIComponent(appState.apiKey)}`);
-          const data = await res.json();
-          if (data && data.c && data.c > 0) {
-            item.price = data.c.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            const pct = data.dp || 0;
-            item.change = (pct >= 0 ? '+' : '') + pct.toFixed(2) + '%';
-            item.dir = pct > 0 ? 'up' : pct < 0 ? 'down' : 'flat';
-          }
-        } catch (err) {
-          console.warn('Quote fetch failed for', querySym);
-        }
-      }
-      saveState();
-      renderMarkets(document.getElementById('market-search-input').value);
-      document.getElementById('market-status').textContent = 'Live (Finnhub)';
-    }
-
-    /* ============================================================
-       4. CURRENCY EXCHANGE RATES & CONVERTER (No-Key Free APIs)
-       ============================================================ */
-    async function fetchExchangeRates() {
-      const statusEl = document.getElementById('fx-updated');
-      try {
-        // 1. Fetch Fiat Rates (Base USD) from Open ExchangeRate API (No key required)
-        const fiatRes = await fetch('https://open.er-api.com/v6/latest/USD');
-        const fiatData = await fiatRes.json();
-        if (fiatData && fiatData.rates) {
-          Object.assign(liveRatesUSD, fiatData.rates);
-        }
-
-        // 2. Fetch Bitcoin & PAX Gold (1 PAXG = 1 troy oz Gold) from CoinGecko (No key required)
-        const cryptoRes = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,pax-gold&vs_currencies=usd');
-        const cryptoData = await cryptoRes.json();
-        if (cryptoData.bitcoin && cryptoData.bitcoin.usd) {
-          liveRatesUSD.BTC = 1 / cryptoData.bitcoin.usd;
-        }
-        if (cryptoData['pax-gold'] && cryptoData['pax-gold'].usd) {
-          liveRatesUSD.GOLD = 1 / cryptoData['pax-gold'].usd;
-        }
-
-        statusEl.textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      } catch (err) {
-        console.warn('Exchange rate fetch fallback used:', err);
-        statusEl.textContent = 'Reference Rates';
-      }
-
-      populateConverterDropdowns();
-      updateConverter();
-      renderFxTiles();
-    }
-
-    function getUnitPriceInUSD(code) {
-      const c = code.toUpperCase();
-      if (c === 'USD') return 1;
-      if (c === 'NTD') return 1 / (liveRatesUSD['TWD'] || 32.5);
-      if (c === 'RMB') return 1 / (liveRatesUSD['CNY'] || 7.24);
-      const ratePerUSD = liveRatesUSD[c];
-      if (!ratePerUSD) return null;
-      return 1 / ratePerUSD;
-    }
-
-    function formatFxNumber(num) {
-      if (num === null || isNaN(num)) return 'N/A';
-      if (num >= 1000) return num.toLocaleString('en-US', { maximumFractionDigits: 0 });
-      if (num >= 1) return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
-      return num.toLocaleString('en-US', { minimumFractionDigits: 4, maximumFractionDigits: 6 });
-    }
-
-    function renderFxTiles() {
-      const container = document.getElementById('fx-container');
-      container.innerHTML = '';
-      const usdToHkd = liveRatesUSD['HKD'] || 7.78;
-
-      appState.fxItems.forEach((item) => {
-        const code = item.code.toUpperCase();
-        const priceInUSD = getUnitPriceInUSD(code);
-        const priceInHKD = priceInUSD !== null ? priceInUSD * usdToHkd : null;
-
-        // Display label (e.g., TWD -> NTD, CNY -> RMB as requested)
-        const displayCode = code === 'TWD' ? 'NTD' : code === 'CNY' ? 'RMB' : code;
-
-        const tile = document.createElement('div');
-        tile.className = 'fx-tile';
-        tile.innerHTML = `
-          <div class="fx-header">
-            <span class="fx-code">${escapeHtml(displayCode)}</span>
-            <span class="fx-label">${escapeHtml(item.name)}</span>
-          </div>
-          <div class="fx-vals">
-            <div class="fx-line">
-              <span class="fx-unit">USD</span>
-              <span class="fx-num">${formatFxNumber(priceInUSD)}</span>
-            </div>
-            <div class="fx-line">
-              <span class="fx-unit">HKD</span>
-              <span class="fx-num">${formatFxNumber(priceInHKD)}</span>
-            </div>
-          </div>
-        `;
-        container.appendChild(tile);
+    Array.prototype.forEach.call($('[data-list="' + k + '"]').querySelectorAll('button'), function(b){
+      b.addEventListener('click', function(){
+        var a = b.dataset.action;
+        if (a === 'add'){ setMode(k, 'normal'); openEditor(k, -1); }
+        else setMode(k, mode[k] === a ? 'normal' : a);
       });
-    }
-
-    function populateConverterDropdowns() {
-      const fromSel = document.getElementById('conv-from');
-      const toSel = document.getElementById('conv-to');
-      const prevFrom = fromSel.value || 'USD';
-      const prevTo = toSel.value || 'HKD';
-
-      const currencies = ['USD', 'HKD', 'EUR', 'JPY', 'GBP', 'KRW', 'TWD', 'CNY', 'AUD', 'CAD', 'SGD', 'CHF', 'THB', 'GOLD', 'BTC'];
-      const labelMap = { TWD: 'TWD (NTD)', CNY: 'CNY (RMB)', GOLD: 'GOLD (oz)', BTC: 'BTC (Bitcoin)' };
-
-      const optionsHtml = currencies
-        .map((c) => `<option value="${c}">${labelMap[c] || c}</option>`)
-        .join('');
-
-      fromSel.innerHTML = optionsHtml;
-      toSel.innerHTML = optionsHtml;
-      fromSel.value = currencies.includes(prevFrom) ? prevFrom : 'USD';
-      toSel.value = currencies.includes(prevTo) ? prevTo : 'HKD';
-    }
-
-    function updateConverter() {
-      const amt = parseFloat(document.getElementById('conv-amount').value) || 0;
-      const from = document.getElementById('conv-from').value;
-      const to = document.getElementById('conv-to').value;
-
-      const fromUSD = getUnitPriceInUSD(from) || 1;
-      const toUSD = getUnitPriceInUSD(to) || 1;
-      const rate = fromUSD / toUSD;
-      const result = amt * rate;
-
-      const dispFrom = from === 'TWD' ? 'NTD' : from === 'CNY' ? 'RMB' : from;
-      const dispTo = to === 'TWD' ? 'NTD' : to === 'CNY' ? 'RMB' : to;
-
-      document.getElementById('conv-rate-text').textContent = `1 ${dispFrom} = ${formatFxNumber(rate)} ${dispTo}`;
-      document.getElementById('conv-output').textContent = `${formatFxNumber(result)} ${dispTo}`;
-    }
-
-    document.getElementById('conv-amount').addEventListener('input', updateConverter);
-    document.getElementById('conv-from').addEventListener('change', updateConverter);
-    document.getElementById('conv-to').addEventListener('change', updateConverter);
-    document.getElementById('conv-swap').addEventListener('click', () => {
-      const fromSel = document.getElementById('conv-from');
-      const toSel = document.getElementById('conv-to');
-      const tmp = fromSel.value;
-      fromSel.value = toSel.value;
-      toSel.value = tmp;
-      updateConverter();
     });
+  });
 
-    /* ============================================================
-       5. ADD / EDIT / REMOVE MODAL HANDLERS
-       ============================================================ */
-    let currentModalContext = null;
-
-    function openCrudModal(section, action) {
-      currentModalContext = { section, action };
-      const backdrop = document.getElementById('modal-backdrop');
-      const title = document.getElementById('modal-title');
-      const body = document.getElementById('modal-body');
-      const confirmBtn = document.getElementById('modal-confirm-btn');
-
-      body.innerHTML = '';
-      confirmBtn.textContent = action === 'remove' ? 'Delete' : 'Save';
-      confirmBtn.style.background = action === 'remove' ? 'var(--red)' : 'var(--accent)';
-      confirmBtn.style.color = action === 'remove' ? '#fff' : '#0f172a';
-
-      const list = section === 'sites' ? appState.sites : section === 'markets' ? appState.markets : appState.fxItems;
-
-      if (action === 'add') {
-        title.textContent = `Add to ${section.toUpperCase()}`;
-        body.innerHTML = getFormFieldsHtml(section, null);
-      } else if (action === 'edit') {
-        if (list.length === 0) return alert('Nothing to edit.');
-        title.textContent = `Edit ${section.toUpperCase()}`;
-        const selectHtml = `
-          <label>Select Item to Edit
-            <select id="modal-item-select">
-              ${list.map((it, idx) => `<option value="${idx}">${escapeHtml(it.name || it.code)}</option>`).join('')}
-            </select>
-          </label>
-          <div id="modal-edit-fields">${getFormFieldsHtml(section, list[0])}</div>
-        `;
-        body.innerHTML = selectHtml;
-        document.getElementById('modal-item-select').addEventListener('change', (e) => {
-          const idx = parseInt(e.target.value, 10);
-          document.getElementById('modal-edit-fields').innerHTML = getFormFieldsHtml(section, list[idx]);
-        });
-      } else if (action === 'remove') {
-        if (list.length === 0) return alert('Nothing to remove.');
-        title.textContent = `Remove from ${section.toUpperCase()}`;
-        body.innerHTML = `
-          <label>Select Item to Remove
-            <select id="modal-item-select">
-              ${list.map((it, idx) => `<option value="${idx}">${escapeHtml(it.name || it.code)}</option>`).join('')}
-            </select>
-          </label>
-        `;
-      }
-
-      backdrop.classList.add('open');
-    }
-
-    function getFormFieldsHtml(section, item) {
-      if (section === 'sites') {
-        return `
-          <label>Website Name <input type="text" id="f-name" value="${item ? escapeHtml(item.name) : ''}" placeholder="e.g. Netflix" /></label>
-          <label>URL <input type="text" id="f-url" value="${item ? escapeHtml(item.url) : ''}" placeholder="https://www.netflix.com" /></label>
-        `;
-      }
-      if (section === 'markets') {
-        return `
-          <label>Display Name <input type="text" id="f-name" value="${item ? escapeHtml(item.name) : ''}" placeholder="e.g. Apple Inc." /></label>
-          <label>Ticker Symbol <input type="text" id="f-symbol" value="${item ? escapeHtml(item.symbol) : ''}" placeholder="e.g. AAPL" /></label>
-          <label>TradingView Symbol (Optional) <input type="text" id="f-tv" value="${item ? escapeHtml(item.tvSymbol || '') : ''}" placeholder="e.g. NASDAQ:AAPL" /></label>
-          <label>Reference Price <input type="text" id="f-price" value="${item ? escapeHtml(item.price) : '0.00'}" /></label>
-          <label>Change % <input type="text" id="f-change" value="${item ? escapeHtml(item.change) : '+0.00%'}" /></label>
-        `;
-      }
-      if (section === 'fx') {
-        return `
-          <label>Currency / Crypto Code <input type="text" id="f-code" value="${item ? escapeHtml(item.code) : ''}" placeholder="e.g. AUD, SGD, ETH, SOL" /></label>
-          <label>Display Label <input type="text" id="f-name" value="${item ? escapeHtml(item.name) : ''}" placeholder="e.g. Australian Dollar" /></label>
-        `;
-      }
-      return '';
-    }
-
-    document.getElementById('modal-confirm-btn').addEventListener('click', () => {
-      if (!currentModalContext) return;
-      const { section, action } = currentModalContext;
-
-      if (section === 'apikey') {
-        appState.apiKey = document.getElementById('f-apikey').value.trim();
-        saveState();
-        closeModal();
-        fetchMarketQuotes();
-        return;
-      }
-
-      const list = section === 'sites' ? appState.sites : section === 'markets' ? appState.markets : appState.fxItems;
-
-      if (action === 'remove') {
-        const idx = parseInt(document.getElementById('modal-item-select').value, 10);
-        list.splice(idx, 1);
+  /* ---------- Add / Edit dialog ---------- */
+  function openDlg(d){ if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
+  function closeDlg(d){ if (d.close) d.close(); else d.removeAttribute('open'); }
+  var dlg = $('#editor'), editing = null;
+  function openEditor(k, i){
+    var cfg = LISTS[k], it = i >= 0 ? data[k][i] : {};
+    editing = {k:k, i:i};
+    $('#editorTitle').textContent = (i >= 0 ? 'Edit ' : 'Add ') + cfg.noun;
+    $('#editorError').textContent = '';
+    var html = '';
+    cfg.fields.forEach(function(f){
+      var v = it[f.id] != null ? it[f.id] : '';
+      html += '<div class="field"><label for="f_' + f.id + '">' + esc(f.label) + '</label>';
+      if (f.type === 'select'){
+        html += '<select id="f_' + f.id + '" name="' + f.id + '">' + f.options.map(function(o){
+          return '<option value="' + o[0] + '"' + (o[0] === v ? ' selected' : '') + '>' + o[0] + ' – ' + esc(o[1]) + '</option>';
+        }).join('') + '</select>';
       } else {
-        const idx = action === 'edit' ? parseInt(document.getElementById('modal-item-select').value, 10) : -1;
-        let newObj = {};
-
-        if (section === 'sites') {
-          const name = document.getElementById('f-name').value.trim();
-          const url = document.getElementById('f-url').value.trim();
-          if (!name || !url) return alert('Please fill in both Name and URL.');
-          newObj = { name, url };
-        } else if (section === 'markets') {
-          const name = document.getElementById('f-name').value.trim();
-          const symbol = document.getElementById('f-symbol').value.trim().toUpperCase();
-          const tvSymbol = document.getElementById('f-tv').value.trim().toUpperCase() || symbol;
-          const price = document.getElementById('f-price').value.trim() || '0.00';
-          const change = document.getElementById('f-change').value.trim() || '0.00%';
-          if (!name || !symbol) return alert('Please fill in Name and Symbol.');
-          const dir = change.startsWith('-') ? 'down' : change.startsWith('+') ? 'up' : 'flat';
-          newObj = { name, symbol, tvSymbol, price, change, dir };
-        } else if (section === 'fx') {
-          const code = document.getElementById('f-code').value.trim().toUpperCase();
-          const name = document.getElementById('f-name').value.trim() || code;
-          if (!code) return alert('Please enter a currency code.');
-          newObj = { code, name, type: 'fiat' };
-        }
-
-        if (action === 'add') list.push(newObj);
-        else list[idx] = newObj;
+        html += '<input id="f_' + f.id + '" name="' + f.id + '" type="' + (f.type === 'number' ? 'number' : 'text') + '"' +
+          (f.type === 'number' ? ' min="0" step="any" inputmode="decimal"' : '') +
+          ' placeholder="' + esc(f.ph || '') + '" value="' + esc(v) + '" autocomplete="off">';
       }
-
-      saveState();
-      closeModal();
-      renderAll();
+      if (f.help) html += '<div class="help">' + esc(f.help) + '</div>';
+      html += '</div>';
     });
+    $('#editorFields').innerHTML = html;
+    openDlg(dlg);
+    var first = $('#editorFields input, #editorFields select'); if (first) first.focus();
+  }
+  $('#editorCancel').addEventListener('click', function(){ closeDlg(dlg); editing = null; });
+  $('#editorForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    if (!editing) return;
+    var cfg = LISTS[editing.k], v = {};
+    cfg.fields.forEach(function(f){ v[f.id] = $('#f_' + f.id).value; });
+    var item;
+    try { item = cfg.clean(v); } catch(err){ $('#editorError').textContent = err; return; }
+    if (editing.i >= 0) data[editing.k][editing.i] = item; else data[editing.k].push(item);
+    store.set(cfg.key, data[editing.k]); render(editing.k);
+    closeDlg(dlg); editing = null;
+  });
 
-    function closeModal() {
-      document.getElementById('modal-backdrop').classList.remove('open');
-      currentModalContext = null;
+  /* ---------- Market search + live chart ---------- */
+  var ALIAS = {
+    'HSI':'HSI:HSI','HANG SENG':'HSI:HSI',
+    'SPX':'FOREXCOM:SPXUSD','S&P':'FOREXCOM:SPXUSD','S&P 500':'FOREXCOM:SPXUSD','SP500':'FOREXCOM:SPXUSD',
+    'DOW':'FOREXCOM:DJI','DJI':'FOREXCOM:DJI','DOW JONES':'FOREXCOM:DJI',
+    'NASDAQ':'FOREXCOM:NSXUSD','NDX':'FOREXCOM:NSXUSD','NASDAQ 100':'FOREXCOM:NSXUSD',
+    'NIKKEI':'TVC:NI225','N225':'TVC:NI225','FTSE':'TVC:UKX','DAX':'XETR:DAX',
+    'GOLD':'TVC:GOLD','XAU':'TVC:GOLD','SILVER':'TVC:SILVER',
+    'BRENT':'TVC:UKOIL','WTI':'TVC:USOIL','OIL':'TVC:USOIL',
+    'BTC':'BITSTAMP:BTCUSD','BITCOIN':'BITSTAMP:BTCUSD','ETH':'BITSTAMP:ETHUSD',
+    'USDHKD':'FX_IDC:USDHKD','DXY':'TVC:DXY'
+  };
+  function toSymbol(q){
+    q = q.trim().toUpperCase();
+    if (ALIAS[q]) return ALIAS[q];
+    if (q.indexOf(':') > 0) return q.replace(/\s+/g,'');
+    var hk = q.replace(/\.HK$/,'');
+    if (/^\d{1,5}$/.test(hk)) return 'HKEX:' + parseInt(hk, 10);
+    return q.replace(/\s+/g,'');
+  }
+  var current = store.get('sp.chart', null) ||
+    (data.markets[0] ? {name:data.markets[0].name, symbol:data.markets[0].symbol} : {name:'S&P 500', symbol:'FOREXCOM:SPXUSD'});
+  if (current.symbol === 'TVC:HSI') current.symbol = 'HSI:HSI';
+  function setChart(name, symbol, noScroll){
+    current = {name:name, symbol:symbol}; store.set('sp.chart', current);
+    $('#chartSym').innerHTML = esc(name) + (symbol !== name ? '<small>' + esc(symbol) + '</small>' : '');
+    var n = hkCode(symbol);
+    if (n != null) showHK(n);
+    else tvWidget($('#chartBox'), 'advanced-chart', {
+      autosize:true, symbol:symbol, interval:'D', timezone:'Asia/Hong_Kong', theme:tvTheme(), style:'1',
+      locale:'en', allow_symbol_change:true, hide_side_toolbar:true, save_image:false,
+      support_host:'https://www.tradingview.com'
+    });
+    if (mq.matches && !noScroll) $('#msearch').scrollIntoView({behavior:'smooth', block:'start'});
+  }
+  $('#mForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var v = $('#mInput').value.trim(); if (!v) return;
+    setChart(v.toUpperCase(), toSymbol(v));
+    $('#mInput').blur();
+  });
+  $('#chartAdd').addEventListener('click', function(){
+    var exists = data.markets.some(function(m){ return m.symbol === current.symbol; });
+    if (exists){ alert(current.name + ' is already in your Markets.'); return; }
+    data.markets.push({name:current.name, symbol:current.symbol});
+    store.set(LISTS.markets.key, data.markets); render('markets');
+  });
+  setChart(current.name, current.symbol, true);
+
+  function redrawTV(){ render('markets'); setChart(current.name, current.symbol, true); }
+  document.addEventListener('sp-theme', redrawTV);
+  var darkMQ = window.matchMedia('(prefers-color-scheme: dark)');
+  if (darkMQ.addEventListener) darkMQ.addEventListener('change', function(){ if (theme === 'auto') redrawTV(); });
+
+  /* ---------- Currency converter ---------- */
+  var conv = store.get('sp.conv', {amt:100, from:'USD', to:'HKD'});
+  var opts = CURRENCIES.map(function(c){ return '<option value="' + c[0] + '">' + c[0] + ' – ' + esc(c[1]) + '</option>'; }).join('');
+  $('#cFrom').innerHTML = opts; $('#cTo').innerHTML = opts;
+  $('#cAmt').value = conv.amt; $('#cFrom').value = conv.from; $('#cTo').value = conv.to;
+  function updateConv(){
+    conv = {amt:$('#cAmt').value, from:$('#cFrom').value, to:$('#cTo').value};
+    store.set('sp.conv', conv);
+    var amt = Number(conv.amt) || 0;
+    var out = convert(amt, conv.from, conv.to);
+    $('#cResult').textContent = fmt(amt) + ' ' + curShort(conv.from) + ' = ' +
+      (out == null ? '…' : fmt(out)) + ' ' + curShort(conv.to);
+    var one = convert(1, conv.from, conv.to), back = convert(1, conv.to, conv.from);
+    $('#cNote').textContent = (one == null) ? 'Waiting for live rates…' :
+      '1 ' + curShort(conv.from) + ' = ' + fmt(one) + ' ' + curShort(conv.to) +
+      '   ·   1 ' + curShort(conv.to) + ' = ' + fmt(back) + ' ' + curShort(conv.from);
+  }
+  ['#cAmt','#cFrom','#cTo'].forEach(function(s){ $(s).addEventListener('input', updateConv); });
+  $('#cSwap').addEventListener('click', function(){
+    var f = $('#cFrom').value; $('#cFrom').value = $('#cTo').value; $('#cTo').value = f; updateConv();
+  });
+  updateConv();
+
+  /* ---------- Google search (opens in the full tab, even inside a preview frame) ---------- */
+  $('#gForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var q = $('#q').value.trim(); if (!q) { $('#q').focus(); return; }
+    var url = 'https://www.google.com/search?q=' + encodeURIComponent(q);
+    try { window.top.location.href = url; }
+    catch(err){ var w = window.open(url, '_blank', 'noopener'); if (!w) window.location.href = url; }
+  });
+
+  /* =====================================================================
+     WEATHER — Hong Kong Observatory (in HK) or Open-Meteo (elsewhere)
+     Modes: auto (my location) · hk · city (saved search result)
+     ===================================================================== */
+  var WX_CACHE = 'sp.wx.cache.v3', WX_SET = 'sp.wx.set.v1', WX_MAX_AGE = 30 * 60 * 1000;
+  var wxSet = store.get(WX_SET, null) || {mode: store.get('sp.wx.mode', 'auto') === 'hk' ? 'hk' : 'auto', city:null};
+  var wxBusy = false, wxAgain = false;
+
+  var WMO = {0:['☀️','Clear'],1:['🌤️','Mainly clear'],2:['⛅','Partly cloudy'],3:['☁️','Cloudy'],
+    45:['🌫️','Fog'],48:['🌫️','Fog'],51:['🌦️','Light drizzle'],53:['🌦️','Drizzle'],55:['🌦️','Heavy drizzle'],
+    56:['🌧️','Freezing drizzle'],57:['🌧️','Freezing drizzle'],61:['🌧️','Light rain'],63:['🌧️','Rain'],65:['🌧️','Heavy rain'],
+    66:['🌧️','Freezing rain'],67:['🌧️','Freezing rain'],71:['🌨️','Light snow'],73:['🌨️','Snow'],75:['❄️','Heavy snow'],
+    77:['🌨️','Snow grains'],80:['🌦️','Showers'],81:['🌦️','Showers'],82:['⛈️','Heavy showers'],
+    85:['🌨️','Snow showers'],86:['🌨️','Snow showers'],95:['⛈️','Thunderstorms'],96:['⛈️','Thunderstorms, hail'],99:['⛈️','Thunderstorms, hail']};
+
+  function parseDay(s){ s = String(s).replace(/-/g,''); return new Date(+s.slice(0,4), +s.slice(4,6)-1, +s.slice(6,8)); }
+  function wxKey(){
+    return wxSet.mode + (wxSet.mode === 'city' && wxSet.city ? '|' + wxSet.city.lat + ',' + wxSet.city.lon : '');
+  }
+
+  function loadHK(){
+    return fetchJSON('https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=fnd&lang=en').then(function(j){
+      var days = (j.weatherForecast || []).slice(0, 9).map(function(f){
+        return { ds:f.forecastDate,
+          img:'https://www.hko.gov.hk/images/HKOWxIconOutline/pic' + f.ForecastIcon + '.png',
+          max:f.forecastMaxtemp && f.forecastMaxtemp.value, min:f.forecastMintemp && f.forecastMintemp.value,
+          rain:f.PSR ? 'Rain: ' + f.PSR : '', desc:f.forecastWeather || '' };
+      });
+      if (!days.length) throw new Error('no forecast returned');
+      return {place:'Hong Kong', source:'Hong Kong Observatory', days:days};
+    });
+  }
+  function placeName(lat, lon){
+    return fetchJSON('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + lat +
+      '&longitude=' + lon + '&localityLanguage=en').then(function(j){
+        var city = j.city || j.locality || j.principalSubdivision || '';
+        return [city, j.countryName].filter(Boolean).join(', ') || 'My location';
+      }).catch(function(){ return 'My location'; });
+  }
+  function loadOM(lat, lon, name){
+    var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + (+lat).toFixed(3) + '&longitude=' + (+lon).toFixed(3) +
+      '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=10';
+    return Promise.all([fetchJSON(url), name ? Promise.resolve(name) : placeName(lat, lon)]).then(function(res){
+      var d = res[0].daily, days = [];
+      for (var i = 1; i < d.time.length && days.length < 9; i++){
+        var w = WMO[d.weather_code[i]] || ['🌡️',''];
+        days.push({ ds:d.time[i], emoji:w[0], desc:w[1],
+          max:Math.round(d.temperature_2m_max[i]), min:Math.round(d.temperature_2m_min[i]),
+          rain:d.precipitation_probability_max[i] != null ? 'Rain: ' + d.precipitation_probability_max[i] + '%' : '' });
+      }
+      return {place:res[1], source:'Open-Meteo', days:days};
+    });
+  }
+
+  function wxPlaceholder(){
+    var html = '';
+    for (var i = 1; i <= 9; i++){
+      var d = new Date(); d.setDate(d.getDate() + i);
+      html += '<div class="tile wx"><div class="t-title">' + d.toLocaleDateString('en-GB',{weekday:'short'}) +
+        '</div><div class="t-sub">' + d.toLocaleDateString('en-GB',{day:'numeric', month:'short'}) +
+        '</div><div class="icon">☁︎</div><div class="temp"><span class="skel"></span></div></div>';
     }
+    $('#wxRow').innerHTML = html;
+  }
+  function renderWx(r){
+    $('#wxPlace').textContent = '📍 ' + r.place;
+    $('#wxRow').innerHTML = r.days.map(function(x){
+      var d = parseDay(x.ds);
+      var icon = x.img ? '<img src="' + esc(x.img) + '" alt="' + esc(x.desc) + '">' : '<span>' + x.emoji + '</span>';
+      return '<div class="tile wx" title="' + esc(x.desc) + '">' +
+        '<div class="t-title">' + d.toLocaleDateString('en-GB',{weekday:'short'}) + '</div>' +
+        '<div class="t-sub">' + d.toLocaleDateString('en-GB',{day:'numeric', month:'short'}) + '</div>' +
+        '<div class="icon">' + icon + '</div>' +
+        '<div class="temp"><b>' + esc(x.max) + '°</b> <span class="lo">' + esc(x.min) + '°</span></div>' +
+        '<div class="rain">' + esc(x.rain) + '</div>' +
+        '<div class="desc">' + esc(x.desc) + '</div>' +
+      '</div>';
+    }).join('');
+    wxStatus('Source: ' + r.source + ' · Updated ' + hhmm(r.t) + (r.note ? ' · ' + r.note : ''));
+  }
+  function wxStatus(msg, retry){
+    $('#wxStatus').innerHTML = esc(msg) + (retry ? ' · <button class="link" type="button" id="wxRetry">Retry</button>' : '');
+    var b = $('#wxRetry'); if (b) b.addEventListener('click', function(){ loadWeather(); });
+  }
+  function setWxButtons(){
+    $('#wxAuto').classList.toggle('on', wxSet.mode === 'auto');
+    $('#wxHK').classList.toggle('on', wxSet.mode === 'hk');
+    var cb = $('#wxCity');
+    if (wxSet.city){
+      cb.hidden = false; cb.textContent = '★ ' + wxSet.city.short; cb.title = 'Saved city: ' + wxSet.city.name;
+      cb.classList.toggle('on', wxSet.mode === 'city');
+    } else cb.hidden = true;
+  }
 
-    // API Key Settings Modal
-    document.getElementById('btn-api-settings').addEventListener('click', () => {
-      currentModalContext = { section: 'apikey', action: 'edit' };
-      document.getElementById('modal-title').textContent = 'Finnhub API Key (Optional)';
-      document.getElementById('modal-body').innerHTML = `
-        <p style="font-size:12px;color:var(--text-muted);line-height:1.4;">
-          Weather, Currencies, Gold, and Bitcoin work automatically with zero keys. If you want live stock/ETF quotes inside the tiles, paste a free API key from <b>finnhub.io</b> below:
-        </p>
-        <label>Finnhub API Key
-          <input type="text" id="f-apikey" value="${escapeHtml(appState.apiKey)}" placeholder="Paste free Finnhub key here..." />
-        </label>
-      `;
-      const confirmBtn = document.getElementById('modal-confirm-btn');
-      confirmBtn.textContent = 'Save Key';
-      confirmBtn.style.background = 'var(--accent)';
-      confirmBtn.style.color = '#0f172a';
-      document.getElementById('modal-backdrop').classList.add('open');
+  function loadWeather(){
+    if (wxBusy){ wxAgain = true; return; }
+    wxBusy = true;
+    var key = wxKey(), job;
+    if (wxSet.mode === 'hk'){ wxStatus('Loading Hong Kong forecast…'); job = loadHK(); }
+    else if (wxSet.mode === 'city' && wxSet.city){
+      var c = wxSet.city;
+      wxStatus('Loading ' + c.short + '…');
+      job = inHK(c.lat, c.lon) ? loadHK() : loadOM(c.lat, c.lon, c.name);
+    } else {
+      wxStatus('Finding your location…');
+      job = getPos().then(function(p){
+        return inHK(p.lat, p.lon) ? loadHK() : loadOM(p.lat, p.lon);
+      }, function(e){
+        return loadHK().then(function(r){ r.note = e.message + ', showing Hong Kong'; return r; });
+      });
+    }
+    job.then(function(r){
+      r.t = Date.now(); r.key = key;
+      if (key === wxKey()){ store.set(WX_CACHE, r); renderWx(r); }
+    }).catch(function(err){
+      if (key !== wxKey()) return;
+      var c = store.get(WX_CACHE, null);
+      if (c && c.days && c.key === key){ renderWx(c); wxStatus('Could not refresh (' + err.message + '). Showing last saved forecast.', true); }
+      else wxStatus('Weather is not available right now (' + err.message + '). The network may be blocking it.', true);
+    }).then(function(){
+      wxBusy = false;
+      if (wxAgain){ wxAgain = false; loadWeather(); }
     });
+  }
+  function setWxMode(m){
+    wxSet.mode = m; store.set(WX_SET, wxSet); setWxButtons();
+    $('#wxRow').scrollLeft = 0; wxPlaceholder(); loadWeather();
+  }
 
-    // Export / Import Backup
-    document.getElementById('btn-export').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'start-page-backup.json';
-      a.click();
+  var wxQ = $('#wxQ'), wxRes = $('#wxResults'), wxTimer = null, wxHits = [], wxQSeq = 0;
+  function cityLabel(h){
+    return [h.name, h.admin1 && h.admin1 !== h.name ? h.admin1 : '', h.country].filter(Boolean).join(', ');
+  }
+  function searchCity(q){
+    var seq = ++wxQSeq;
+    fetchJSON('https://geocoding-api.open-meteo.com/v1/search?count=6&language=en&format=json&name=' + encodeURIComponent(q))
+      .then(function(j){
+        if (seq !== wxQSeq) return;
+        wxHits = j.results || [];
+        wxRes.innerHTML = wxHits.length ? wxHits.map(function(h, i){
+          return '<button type="button" class="wx-hit" data-i="' + i + '">' + esc(cityLabel(h)) + '</button>';
+        }).join('') : '<div class="wx-empty">No city found</div>';
+        wxRes.hidden = false;
+      }).catch(function(e){
+        if (seq !== wxQSeq) return;
+        wxRes.innerHTML = '<div class="wx-empty">City search is not available (' + esc(e.message) + ')</div>';
+        wxRes.hidden = false;
+      });
+  }
+  function pickCity(h){
+    wxSet.city = {name:cityLabel(h), short:h.name, lat:h.latitude, lon:h.longitude};
+    wxQ.value = ''; wxRes.hidden = true; wxHits = []; wxQ.blur();
+    setWxMode('city');
+  }
+  wxQ.addEventListener('input', function(){
+    clearTimeout(wxTimer); wxHits = [];
+    var q = wxQ.value.trim();
+    if (q.length < 2){ wxRes.hidden = true; return; }
+    wxTimer = setTimeout(function(){ searchCity(q); }, 350);
+  });
+  wxQ.addEventListener('keydown', function(e){
+    if (e.key === 'Enter'){
+      e.preventDefault();
+      if (wxHits.length && !wxRes.hidden) pickCity(wxHits[0]);
+      else if (wxQ.value.trim().length >= 2){ clearTimeout(wxTimer); searchCity(wxQ.value.trim()); }
+    } else if (e.key === 'Escape'){ wxRes.hidden = true; }
+  });
+  wxRes.addEventListener('mousedown', function(e){ e.preventDefault(); });
+  wxRes.addEventListener('click', function(e){
+    var b = e.target.closest('.wx-hit'); if (b) pickCity(wxHits[+b.dataset.i]);
+  });
+  document.addEventListener('click', function(e){ if (!e.target.closest('.wx-search')) wxRes.hidden = true; });
+
+  $('#wxAuto').addEventListener('click', function(){ setWxMode('auto'); });
+  $('#wxHK').addEventListener('click', function(){ setWxMode('hk'); });
+  $('#wxCity').addEventListener('click', function(){ if (wxSet.city) setWxMode('city'); });
+  $('#wxPrev').addEventListener('click', function(){ var r = $('#wxRow'); r.scrollBy({left:-r.clientWidth, behavior:'smooth'}); });
+  $('#wxNext').addEventListener('click', function(){ var r = $('#wxRow'); r.scrollBy({left: r.clientWidth, behavior:'smooth'}); });
+
+  (function(){
+    setWxButtons();
+    var c = store.get(WX_CACHE, null);
+    if (c && c.days && c.key === wxKey()){ renderWx(c); if (Date.now() - c.t < WX_MAX_AGE) return; }
+    else wxPlaceholder();
+    loadWeather();
+  })();
+  setInterval(function(){ if (!document.hidden) loadWeather(); }, WX_MAX_AGE);
+  document.addEventListener('visibilitychange', function(){
+    var c = store.get(WX_CACHE, null);
+    if (!document.hidden && (!c || Date.now() - c.t > WX_MAX_AGE)) loadWeather();
+  });
+
+  /* =====================================================================
+     CURRENCY RATES, GOLD, BITCOIN
+     ===================================================================== */
+  var FX_CACHE = 'sp.fx.cache.v1', FX_MAX_AGE = 10 * 60 * 1000, fxBusy = false;
+  function fxStatus(msg, retry){
+    $('#fxStatus').innerHTML = esc(msg) + (retry ? ' · <button class="link" type="button" id="fxRetry">Retry</button>' : '');
+    var b = $('#fxRetry'); if (b) b.addEventListener('click', function(){ loadFX(); });
+  }
+  function showFX(){
+    render('rates'); updateConv();
+    if (!FX) return;
+    var parts = ['Updated ' + hhmm(FX.t)];
+    if (FX.fxDate) parts.push('Currency rates as of ' + FX.fxDate);
+    if (FX.goldSrc) parts.push('Gold: ' + FX.goldSrc);
+    if (FX.missing && FX.missing.length) parts.push('Not available: ' + FX.missing.join(', '));
+    fxStatus(parts.join(' · '), FX.missing && FX.missing.length);
+  }
+  function getRates(){
+    return fetchJSON('https://open.er-api.com/v6/latest/USD').then(function(j){
+      if (j.result !== 'success' || !j.rates) throw new Error('rates not returned');
+      var d = j.time_last_update_unix ? new Date(j.time_last_update_unix * 1000)
+        .toLocaleDateString('en-GB',{day:'numeric', month:'short'}) : '';
+      return {rates:j.rates, fxDate:d};
     });
-
-    document.getElementById('btn-import').addEventListener('click', () => {
-      document.getElementById('import-file-input').click();
+  }
+  function getCrypto(){
+    return fetchJSON('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,pax-gold&vs_currencies=usd&include_24hr_change=true')
+      .then(function(j){
+        return { btc:j.bitcoin && j.bitcoin.usd, btcChg:j.bitcoin && j.bitcoin.usd_24h_change,
+                 paxg:j['pax-gold'] && j['pax-gold'].usd };
+      });
+  }
+  function getGold(){
+    return fetchJSON('https://api.gold-api.com/price/XAU').then(function(j){
+      if (!(j.price > 0)) throw new Error('no gold price');
+      return j.price;
     });
+  }
+  function loadFX(){
+    if (fxBusy) return; fxBusy = true;
+    if (!FX) fxStatus('Loading live rates…');
+    var settle = function(p){ return p.then(function(v){ return {ok:true, v:v}; }, function(e){ return {ok:false, e:e}; }); };
+    Promise.all([settle(getRates()), settle(getCrypto()), settle(getGold())]).then(function(res){
+      var old = FX || {}, next = {t:Date.now(), missing:[]};
+      var r = res[0], c = res[1], g = res[2];
+      if (r.ok){ next.rates = r.v.rates; next.fxDate = r.v.fxDate; }
+      else { next.rates = old.rates; next.fxDate = old.fxDate; next.missing.push('currencies'); }
+      if (c.ok && c.v.btc){ next.btc = c.v.btc; next.btcChg = c.v.btcChg; }
+      else { next.btc = old.btc; next.btcChg = old.btcChg; next.missing.push('Bitcoin'); }
+      if (g.ok){ next.gold = g.v; next.goldSrc = 'spot price'; }
+      else if (c.ok && c.v.paxg){ next.gold = c.v.paxg; next.goldSrc = 'PAX Gold (backup)'; }
+      else { next.gold = old.gold; next.goldSrc = old.goldSrc; next.missing.push('gold'); }
+      if (!next.rates && !next.btc && !next.gold){
+        fxStatus('Live rates are not available right now. The network may be blocking them.', true);
+        return;
+      }
+      if (next.missing.length === 3) next.t = old.t || next.t;
+      FX = next; store.set(FX_CACHE, FX); showFX();
+    }).then(function(){ fxBusy = false; }, function(){ fxBusy = false; });
+  }
+  showFX();
+  if (!FX || Date.now() - FX.t > FX_MAX_AGE) loadFX();
+  setInterval(function(){ if (!document.hidden) loadFX(); }, FX_MAX_AGE);
+  document.addEventListener('visibilitychange', function(){
+    if (!document.hidden && (!FX || Date.now() - FX.t > FX_MAX_AGE)) loadFX();
+  });
 
-    document.getElementById('import-file-input').addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        try {
-          const imported = JSON.parse(ev.target.result);
-          appState = imported;
-          saveState();
-          renderAll();
-          alert('Settings imported successfully!');
-        } catch (err) {
-          alert('Invalid backup file.');
-        }
+  /* =====================================================================
+     TRANSPORT — Hong Kong bus & minibus arrival times (Transport Department open data)
+     ===================================================================== */
+  var TR_SET = 'sp.tr.set.v1', TR_FAV = 'sp.tr.fav.v1', KMB_STOPS = 'sp.kmb.stops.v1', KMB_ROUTES = 'sp.kmb.routes.v1',
+      CTB_NAMES = 'sp.ctb.stopnames.v1', WEEK = 7 * 24 * 3600 * 1000, TR_EVERY = 60 * 1000;
+  var KMB = 'https://data.etabus.gov.hk/v1/transport/kmb/',
+      CTB = 'https://rt.data.gov.hk/v2/transport/citybus/',
+      GMB = 'https://data.etagmb.gov.hk/';
+  var trSet = store.get(TR_SET, null) || {hidden:false, tab:'near', lang:'en'};
+  var trFav = store.get(TR_FAV, []);
+  var trMode = 'normal', trBusy = {near:false, fav:false}, trLast = 0;
+  var trCard = $('#transport');
+
+  function tc(){ return trSet.lang === 'tc'; }
+  function pretty(s){
+    s = String(s || '').replace(/\s*\([A-Z]{1,3}\d{2,4}\)\s*$/, '');
+    if (s && s === s.toUpperCase() && /[A-Z]/.test(s))
+      s = s.toLowerCase().replace(/(^|[\s\-\/(&,.])([a-z])/g, function(m, a, b){ return a + b.toUpperCase(); });
+    return s;
+  }
+  function pick(en, zh){ return tc() ? (zh || pretty(en)) : (pretty(en) || zh || ''); }
+  function minsFrom(iso){ var t = Date.parse(iso); return isFinite(t) ? Math.round((t - Date.now()) / 60000) : null; }
+  function etaText(list){
+    var parts = list.filter(function(x){ return x.m != null && x.m >= -1; })
+      .sort(function(a, b){ return a.m - b.m; }).slice(0, 3)
+      .map(function(x){ return x.m <= 0 ? (tc() ? '即將抵達' : 'Now') : x.m + (tc() ? ' 分' : ' min'); });
+    if (parts.length) return {text:parts.join(' · '), ok:true};
+    var r = list.map(function(x){ return x.rmk; }).filter(Boolean)[0];
+    return {text: r || (tc() ? '暫無班次' : 'No upcoming bus'), ok:false};
+  }
+  function rmkOf(e){ return tc() ? (e.rmk_tc || e.rmk_en) : (e.rmk_en || e.rmk_tc); }
+  function dist(aLat, aLon, bLat, bLon){
+    var x = (bLon - aLon) * Math.PI / 180 * Math.cos((aLat + bLat) / 2 * Math.PI / 180), y = (bLat - aLat) * Math.PI / 180;
+    return Math.sqrt(x * x + y * y) * 6371000;
+  }
+  function trStatus(){
+    if (trLast) $('#trStatus').textContent = 'Updated ' + hhmm(trLast) + ' · HK Transport Department open data · refreshes every minute';
+  }
+
+  var kmbStops = null;
+  function loadKmbStops(){
+    if (kmbStops) return Promise.resolve(kmbStops);
+    var c = store.get(KMB_STOPS, null);
+    if (c && c.s && Date.now() - c.t < WEEK){ kmbStops = c.s; return Promise.resolve(kmbStops); }
+    return fetchJSON(KMB + 'stop', 30000).then(function(j){
+      var s = {};
+      (j.data || []).forEach(function(x){ s[x.stop] = [x.name_en, x.name_tc, +(+x.lat).toFixed(5), +(+x.long).toFixed(5)]; });
+      if (!Object.keys(s).length) throw new Error('no stops returned');
+      kmbStops = s; store.set(KMB_STOPS, {t:Date.now(), s:s});
+      return s;
+    }).catch(function(e){ if (c && c.s){ kmbStops = c.s; return kmbStops; } throw e; });
+  }
+
+  function showAbroad(p){
+    trCard.classList.add('abroad');
+    $('#trPlace').textContent = '';
+    $('#trNear').hidden = false; $('#trFav').hidden = true;
+    var url = 'https://www.google.com/maps/search/transit+stations/@' + p.lat.toFixed(5) + ',' + p.lon.toFixed(5) + ',16z';
+    $('#trNear').innerHTML = '<div class="tr-abroad"><div>Live arrival times are available in Hong Kong only.</div>' +
+      '<a class="btn primary" target="_blank" rel="noopener" href="' + url + '">🗺️ Transit near me</a></div>';
+    $('#trStatus').textContent = '';
+  }
+  function loadNear(){
+    if (trBusy.near) return; trBusy.near = true;
+    var box = $('#trNear');
+    if (!box.innerHTML) box.innerHTML = '<div class="tr-msg">Finding your location…</div>';
+    getPos().then(function(p){
+      if (!inHK(p.lat, p.lon)){ showAbroad(p); return; }
+      if (trCard.classList.contains('abroad')){ trCard.classList.remove('abroad'); showTab(trSet.tab, true); }
+      if (!kmbStops) box.innerHTML = '<div class="tr-msg">Loading bus stops (first time only)…</div>';
+      return loadKmbStops().then(function(stops){
+        var list = [];
+        for (var id in stops){ var s = stops[id]; list.push({id:id, en:s[0], tc:s[1], d:dist(p.lat, p.lon, s[2], s[3])}); }
+        list.sort(function(a, b){ return a.d - b.d; });
+        var near = list.filter(function(s){ return s.d <= 500; }).slice(0, 4);
+        if (near.length < 2) near = list.slice(0, 2);
+        return Promise.all(near.map(function(s){
+          return fetchJSON(KMB + 'stop-eta/' + s.id).then(function(j){ s.eta = j.data || []; return s; },
+                                                         function(e){ s.err = e.message; return s; });
+        }));
+      }).then(function(near){ renderNear(near); trLast = Date.now(); trStatus(); });
+    }).catch(function(e){
+      var m = e.message.charAt(0).toUpperCase() + e.message.slice(1);
+      box.innerHTML = '<div class="tr-msg">' + esc(m) + '. Nearby buses need your location, and the bus data must be reachable. ' +
+        'Your favourites still work. <button class="link" type="button" id="trRetry">Retry</button></div>';
+      $('#trRetry').addEventListener('click', loadNear);
+    }).then(function(){ trBusy.near = false; });
+  }
+  function renderNear(near){
+    $('#trPlace').textContent = '';
+    $('#trNear').innerHTML = near.map(function(s){
+      var head = '<div class="tr-stop-name">' + esc(pick(s.en, s.tc)) + '<span>' + Math.round(s.d) + ' m</span></div>';
+      if (s.err) return '<div class="tr-stop">' + head + '<div class="tr-msg">Not available (' + esc(s.err) + ')</div></div>';
+      var g = {}, order = [];
+      s.eta.forEach(function(e){
+        var k = e.route + '|' + e.dir + '|' + e.service_type;
+        if (!g[k]){ g[k] = {route:e.route, co:e.co || 'KMB', dest_en:e.dest_en, dest_tc:e.dest_tc, list:[]}; order.push(k); }
+        g[k].list.push({m: e.eta ? minsFrom(e.eta) : null, rmk: rmkOf(e)});
+      });
+      var rows = order.map(function(k){ var r = g[k]; r.t = etaText(r.list); return r; });
+      rows.sort(function(a, b){
+        return (b.t.ok - a.t.ok) || a.route.localeCompare(b.route, undefined, {numeric:true});
+      });
+      if (!rows.length) return '<div class="tr-stop">' + head + '<div class="tr-msg">No buses listed right now</div></div>';
+      return '<div class="tr-stop">' + head + rows.map(function(r){
+        return '<div class="tr-row' + (r.t.ok ? '' : ' none') + '"><span class="rt co-' + esc(r.co) + '">' + esc(r.route) + '</span>' +
+          '<span class="dest">' + (tc() ? '往 ' : 'To ') + esc(pick(r.dest_en, r.dest_tc)) + '</span>' +
+          '<span class="eta">' + esc(r.t.text) + '</span></div>';
+      }).join('') + '</div>';
+    }).join('');
+  }
+
+  function favEta(f){
+    var mapBus = function(j){
+      return (j.data || []).filter(function(e){ return e.dir === f.dir; })
+        .map(function(e){ return {m: e.eta ? minsFrom(e.eta) : null, rmk: rmkOf(e)}; });
+    };
+    if (f.co === 'KMB') return fetchJSON(KMB + 'eta/' + f.stop + '/' + encodeURIComponent(f.route) + '/' + f.st).then(mapBus);
+    if (f.co === 'CTB') return fetchJSON(CTB + 'eta/CTB/' + f.stop + '/' + encodeURIComponent(f.route)).then(mapBus);
+    return fetchJSON(GMB + 'eta/route-stop/' + f.route_id + '/' + f.route_seq + '/' + f.stop_seq).then(function(j){
+      var d = j.data || {};
+      if (d.enabled === false) return [{m:null, rmk: tc() ? (d.description_tc || '暫無資料') : (d.description_en || 'Not available')}];
+      return (d.eta || []).map(function(e){
+        return {m: e.timestamp ? minsFrom(e.timestamp) : (e.diff != null ? +e.diff : null),
+                rmk: tc() ? (e.remarks_tc || e.remarks_en) : (e.remarks_en || e.remarks_tc)};
+      });
+    });
+  }
+  function renderFavShell(){
+    var box = $('#trFav');
+    if (!trFav.length){
+      box.innerHTML = '<div class="tr-msg">No favourites yet. Tap <b>+ Add</b> to save a KMB, Citybus or green minibus stop.</div>';
+      return;
+    }
+    box.innerHTML = trFav.map(function(f, i){
+      return '<div class="tile tr-row" data-index="' + i + '"><span class="rt co-' + esc(f.co) + '">' + esc(f.route) + '</span>' +
+        '<span class="dest">' + (tc() ? '往 ' : 'To ') + esc(pick(f.dest_en, f.dest_tc)) +
+        '<small>' + esc(pick(f.stop_en, f.stop_tc)) + '</small></span>' +
+        '<span class="eta" id="trf' + i + '"><span class="skel"></span></span><span class="x">×</span></div>';
+    }).join('');
+  }
+  function loadFav(){
+    if (trBusy.fav || !trFav.length) return; trBusy.fav = true;
+    var jobs = trFav.map(function(f, i){
+      return favEta(f).then(function(list){
+        var el = $('#trf' + i); if (!el) return;
+        var t = etaText(list); el.textContent = t.text; el.parentNode.classList.toggle('none', !t.ok);
+      }, function(){
+        var el = $('#trf' + i); if (el) el.textContent = 'Not available';
+      });
+    });
+    Promise.all(jobs).then(function(){ trBusy.fav = false; trLast = Date.now(); trStatus(); });
+  }
+
+  function showTab(t, noLoad){
+    if (!noLoad){ trSet.tab = t; store.set(TR_SET, trSet); }
+    Array.prototype.forEach.call(trCard.querySelectorAll('.tab'), function(b){ b.classList.toggle('on', b.dataset.tab === t); });
+    $('#trNear').hidden = t !== 'near'; $('#trFav').hidden = t !== 'fav'; $('#trFavFoot').hidden = t !== 'fav';
+    if (t !== 'fav') trSetMode('normal');
+    if (!noLoad) loadActive();
+  }
+  function loadActive(){
+    if (trSet.hidden) return;
+    if (trSet.tab === 'fav' && !trCard.classList.contains('abroad')){ renderFavShell(); loadFav(); }
+    else loadNear();
+  }
+  function applyTr(){
+    trCard.classList.toggle('collapsed', !!trSet.hidden);
+    document.documentElement.classList.toggle('tr-collapsed', !!trSet.hidden);
+    var b = $('#trToggle'); b.textContent = trSet.hidden ? '+' : '−'; b.title = trSet.hidden ? 'Show' : 'Hide';
+    $('#trLang').textContent = tc() ? 'EN' : '中';
+  }
+  $('#trToggle').addEventListener('click', function(){
+    trSet.hidden = !trSet.hidden; store.set(TR_SET, trSet); applyTr();
+    if (!trSet.hidden) loadActive();
+  });
+  $('#trLang').addEventListener('click', function(){
+    trSet.lang = tc() ? 'en' : 'tc'; store.set(TR_SET, trSet); applyTr(); loadActive();
+  });
+  $('#trRefresh').addEventListener('click', function(){ posCache = null; loadActive(); });
+  Array.prototype.forEach.call(trCard.querySelectorAll('.tab'), function(b){
+    b.addEventListener('click', function(){ showTab(b.dataset.tab); });
+  });
+  setInterval(function(){ if (!document.hidden) loadActive(); }, TR_EVERY);
+  document.addEventListener('visibilitychange', function(){
+    if (!document.hidden && Date.now() - trLast > TR_EVERY) loadActive();
+  });
+
+  function trSetMode(m){
+    trMode = m;
+    trCard.classList.toggle('mode-edit', m === 'edit');
+    trCard.classList.toggle('mode-remove', m === 'remove');
+    modeButtons($('#trActions'), $('#trHint'), m);
+  }
+  Array.prototype.forEach.call($('#trActions').querySelectorAll('button'), function(b){
+    b.addEventListener('click', function(){
+      var a = b.dataset.action;
+      if (a === 'add'){ trSetMode('normal'); openBus(-1); }
+      else trSetMode(trMode === a ? 'normal' : a);
+    });
+  });
+  $('#trFav').addEventListener('click', function(e){
+    var t = e.target.closest('.tr-row.tile'); if (!t) return;
+    var i = +t.dataset.index, f = trFav[i];
+    if (trMode === 'edit') openBus(i);
+    else if (trMode === 'remove'){
+      if (confirm('Remove route ' + f.route + ' at ' + pick(f.stop_en, f.stop_tc) + '?')){
+        trFav.splice(i, 1); store.set(TR_FAV, trFav); renderFavShell(); loadFav();
+      }
+    } else loadFav();
+  });
+
+  var busDlg = $('#busDlg'), bDirs = [], bStops = [], bEdit = -1, bSeq = 0;
+  var ctbNames = store.get(CTB_NAMES, {});
+  function bMsg(t, err){ var m = $('#busMsg'); m.textContent = t || ''; m.classList.toggle('err', !!err); }
+  function bReset(){ bSeq++; bDirs = []; bStops = []; $('#bDirWrap').hidden = true; $('#bStopWrap').hidden = true; $('#busSave').disabled = true; bMsg(''); }
+  function openBus(i){
+    bEdit = i; bReset();
+    var f = i >= 0 ? trFav[i] : null;
+    $('#busTitle').textContent = f ? 'Edit favourite stop' : 'Add favourite stop';
+    $('#bOp').value = f ? f.co : 'KMB';
+    $('#bReg').value = f && f.region ? f.region : 'HKI';
+    $('#bRegWrap').hidden = $('#bOp').value !== 'GMB';
+    $('#bRoute').value = f ? f.route : '';
+    openDlg(busDlg);
+    if (f) findRoute(); else $('#bRoute').focus();
+  }
+  $('#busCancel').addEventListener('click', function(){ bSeq++; closeDlg(busDlg); });
+  $('#bOp').addEventListener('change', function(){ $('#bRegWrap').hidden = $('#bOp').value !== 'GMB'; bReset(); });
+  $('#bReg').addEventListener('change', bReset);
+  $('#bRoute').addEventListener('input', bReset);
+  $('#bRoute').addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); findRoute(); } });
+  $('#bFind').addEventListener('click', findRoute);
+  $('#bDir').addEventListener('change', function(){ loadStopsFor(+$('#bDir').value, ++bSeq); });
+
+  function findRoute(){
+    var op = $('#bOp').value, r = $('#bRoute').value.trim().toUpperCase();
+    if (!r){ bMsg('Please enter a route number.', true); return; }
+    bReset(); var seq = bSeq;
+    bMsg('Looking up route ' + r + '…');
+    var job = op === 'KMB' ? kmbDirs(r) : op === 'CTB' ? ctbDirs(r) : gmbDirs($('#bReg').value, r);
+    job.then(function(d){
+      if (seq !== bSeq) return;
+      if (!d.length) throw new Error('Route ' + r + ' was not found. Check the number and operator' + (op === 'GMB' ? ' / area.' : '.'));
+      bDirs = d;
+      $('#bDir').innerHTML = d.map(function(x, i){ return '<option value="' + i + '">' + esc(x.label) + '</option>'; }).join('');
+      $('#bDirWrap').hidden = false;
+      return loadStopsFor(0, seq);
+    }).catch(function(e){
+      if (seq !== bSeq) return;
+      bMsg(/404|422/.test(e.message) ? 'Route ' + r + ' was not found.' : e.message, true);
+    });
+  }
+  function loadStopsFor(i, seq){
+    var d = bDirs[i]; if (!d) return;
+    $('#bStopWrap').hidden = true; $('#busSave').disabled = true; bMsg('Loading stops…');
+    return d.stops(function(done, total){ if (seq === bSeq) bMsg('Loading stop names ' + done + '/' + total + '…'); })
+      .then(function(s){
+        if (seq !== bSeq) return;
+        if (!s.length) throw new Error('No stops found in this direction. Try the other direction.');
+        bStops = s;
+        $('#bStop').innerHTML = s.map(function(x, k){
+          return '<option value="' + k + '">' + (k + 1) + '. ' + esc(pretty(x.en) || x.tc) + (x.tc ? '  ' + esc(x.tc) : '') + '</option>';
+        }).join('');
+        var f = bEdit >= 0 ? trFav[bEdit] : null;
+        if (f) s.forEach(function(x, k){ if (x.id === f.stop) $('#bStop').value = k; });
+        $('#bStopWrap').hidden = false; $('#busSave').disabled = false; bMsg('');
+      }).catch(function(e){ if (seq === bSeq) bMsg(e.message, true); });
+  }
+
+  function loadKmbRoutes(){
+    var c = store.get(KMB_ROUTES, null);
+    if (c && c.r && Date.now() - c.t < WEEK) return Promise.resolve(c.r);
+    return fetchJSON(KMB + 'route/', 30000).then(function(j){
+      var r = (j.data || []).map(function(x){ return [x.route, x.bound, x.service_type, x.orig_en, x.orig_tc, x.dest_en, x.dest_tc]; });
+      if (!r.length) throw new Error('route list not returned');
+      store.set(KMB_ROUTES, {t:Date.now(), r:r}); return r;
+    }).catch(function(e){ if (c && c.r) return c.r; throw e; });
+  }
+  function kmbDirs(route){
+    return loadKmbRoutes().then(function(all){
+      return all.filter(function(x){ return x[0] === route; }).sort(function(a, b){
+        return (a[1] > b[1] ? -1 : a[1] < b[1] ? 1 : 0) || (+a[2] - +b[2]);
+      }).map(function(x){
+        return {
+          label: pretty(x[3]) + ' → ' + pretty(x[5]) + (String(x[2]) !== '1' ? ' (special)' : ''),
+          base: {co:'KMB', route:route, dir:x[1], st:x[2], dest_en:x[5], dest_tc:x[6]},
+          stops: function(){
+            return Promise.all([loadKmbStops(),
+              fetchJSON(KMB + 'route-stop/' + encodeURIComponent(route) + '/' + (x[1] === 'O' ? 'outbound' : 'inbound') + '/' + x[2])])
+              .then(function(res){
+                var S = res[0];
+                return (res[1].data || []).sort(function(a, b){ return +a.seq - +b.seq; }).map(function(s){
+                  var n = S[s.stop] || []; return {id:s.stop, en:n[0] || s.stop, tc:n[1] || ''};
+                });
+              });
+          }
+        };
+      });
+    });
+  }
+  function ctbDirs(route){
+    return fetchJSON(CTB + 'route/CTB/' + encodeURIComponent(route)).then(function(j){
+      var d = j.data; if (!d || !d.route) return [];
+      var mk = function(dir, word, fromEn, toEn, toTc){
+        return { label: pretty(fromEn) + ' → ' + pretty(toEn),
+                 base: {co:'CTB', route:route, dir:dir, dest_en:toEn, dest_tc:toTc},
+                 stops: function(progress){ return ctbStops(route, word, progress); } };
       };
-      reader.readAsText(file);
+      return [mk('O', 'outbound', d.orig_en, d.dest_en, d.dest_tc), mk('I', 'inbound', d.dest_en, d.orig_en, d.orig_tc)];
     });
-
-    document.getElementById('btn-refresh').addEventListener('click', () => {
-      fetchWeather();
-      fetchExchangeRates();
-      fetchMarketQuotes();
+  }
+  function ctbStops(route, word, progress){
+    return fetchJSON(CTB + 'route-stop/CTB/' + encodeURIComponent(route) + '/' + word).then(function(j){
+      var out = (j.data || []).sort(function(a, b){ return +a.seq - +b.seq; }).map(function(s){ return {id:s.stop}; });
+      return new Promise(function(resolve){
+        if (!out.length) return resolve(out);
+        var i = 0, done = 0;
+        function next(){
+          if (i >= out.length) return;
+          var o = out[i++], c = ctbNames[o.id];
+          var p = c ? Promise.resolve(c) : fetchJSON(CTB + 'stop/' + o.id).then(function(x){
+            var v = [(x.data && x.data.name_en) || o.id, (x.data && x.data.name_tc) || ''];
+            ctbNames[o.id] = v; return v;
+          }, function(){ return [o.id, '']; });
+          p.then(function(v){
+            o.en = v[0]; o.tc = v[1]; done++;
+            if (progress) progress(done, out.length);
+            if (done === out.length){ store.set(CTB_NAMES, ctbNames); resolve(out); } else next();
+          });
+        }
+        for (var k = 0; k < Math.min(6, out.length); k++) next();
+      });
     });
+  }
+  function gmbDirs(region, route){
+    return fetchJSON(GMB + 'route/' + region + '/' + encodeURIComponent(route)).then(function(j){
+      var out = [];
+      (j.data || []).forEach(function(v){
+        (v.directions || []).forEach(function(d){
+          var note = v.description_en && !/normal/i.test(v.description_en) ? ' (' + v.description_en + ')' : '';
+          out.push({
+            label: d.orig_en + ' → ' + d.dest_en + note,
+            base: {co:'GMB', route:route, region:region, route_id:v.route_id, route_seq:d.route_seq, dest_en:d.dest_en, dest_tc:d.dest_tc},
+            stops: function(){
+              return fetchJSON(GMB + 'route-stop/' + v.route_id + '/' + d.route_seq).then(function(x){
+                return ((x.data && x.data.route_stops) || []).map(function(s){
+                  return {id:s.stop_id, seq:s.stop_seq, en:s.name_en, tc:s.name_tc};
+                });
+              });
+            }
+          });
+        });
+      });
+      return out;
+    });
+  }
 
-    function escapeHtml(str) {
-      if (!str) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
+  $('#busForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var d = bDirs[+$('#bDir').value], s = bStops[+$('#bStop').value];
+    if (!d || !s) return;
+    var f = copy(d.base);
+    f.stop = s.id; f.stop_seq = s.seq; f.stop_en = s.en; f.stop_tc = s.tc;
+    if (bEdit >= 0) trFav[bEdit] = f; else trFav.push(f);
+    store.set(TR_FAV, trFav);
+    closeDlg(busDlg); trSetMode('normal');
+    showTab('fav');
+  });
 
-    function renderAll() {
-      renderSites();
-      renderMarkets();
-      renderFxTiles();
-    }
+  applyTr(); trSetMode('normal'); showTab(trSet.tab || 'near', true);
+  if (trSet.tab === 'fav') renderFavShell();
+  setTimeout(loadActive, 300);
 
-    // Initial Boot
-    renderAll();
-    fetchWeather();
-    fetchExchangeRates();
-    fetchMarketQuotes();
-  </script>
+  if (!mq.matches) $('#q').focus();
+})();
+</script>
 </body>
 </html>
