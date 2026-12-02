@@ -267,12 +267,12 @@
       </div>
       <div id="trMain">
         <div class="tabs">
-          <button class="tab" type="button" data-tab="near">Nearby (KMB)</button>
           <button class="tab" type="button" data-tab="fav">Favourites</button>
+          <button class="tab" type="button" data-tab="near">Nearby (KMB)</button>
         </div>
-        <div class="tr-body" id="trNear"></div>
-        <div class="tr-body" id="trFav" hidden></div>
-        <div class="list-foot" id="trFavFoot" hidden>
+        <div class="tr-body" id="trNear" hidden></div>
+        <div class="tr-body" id="trFav"></div>
+        <div class="list-foot" id="trFavFoot">
           <span class="hint" id="trHint"></span>
           <div class="list-actions" id="trActions">
             <button class="mini" type="button" data-action="add">+ Add</button>
@@ -1237,7 +1237,7 @@
   var KMB = 'https://data.etabus.gov.hk/v1/transport/kmb/',
       CTB = 'https://rt.data.gov.hk/v2/transport/citybus/',
       GMB = 'https://data.etagmb.gov.hk/';
-  var trSet = store.get(TR_SET, null) || {hidden:false, tab:'near', lang:'en'};
+  var trSet = store.get(TR_SET, null) || {hidden:false, tab:'fav', lang:'en'};
   var trFav = store.get(TR_FAV, []);
   var trMode = 'normal', trBusy = {near:false, fav:false}, trLast = 0;
   var trCard = $('#transport');
@@ -1599,8 +1599,9 @@
     showTab('fav');
   });
 
-  applyTr(); trSetMode('normal'); showTab(trSet.tab || 'near', true);
-  if (trSet.tab === 'fav') renderFavShell();
+  trSet.tab = 'fav'; store.set(TR_SET, trSet);   // always open on Favourites
+  applyTr(); trSetMode('normal'); showTab('fav', true);
+  renderFavShell();
   setTimeout(loadActive, 300);
 
   if (!mq.matches) $('#q').focus();
