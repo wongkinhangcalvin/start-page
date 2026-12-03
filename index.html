@@ -150,7 +150,7 @@
 
   /* ---------- Markets + chart ---------- */
   #mtiles .row{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
-  /* Let TradingView render at its natural width; never crop price digits. */
+  /* Avoid clipping TradingView quotes on narrow screens. */
   .mq .tv{position:relative;height:110px;overflow:visible;margin-top:6px;pointer-events:none}
   .mq .tv .tradingview-widget-container{position:relative;left:auto;top:auto;width:100%!important;height:100%}
   .mq .tv iframe{pointer-events:none;max-width:100%}
@@ -202,6 +202,7 @@
   .touch .topbar{margin-bottom:0}
   .touch .toprow,.touch .cols,.touch .col{display:contents}
   .touch #transport{order:0}
+  .touch #gsearch{display:none}
   .touch #weather{order:2}
   .touch #mtiles{order:3}
   .touch #msearch{order:4}
@@ -310,6 +311,12 @@
   <div class="cols">
     <!-- LEFT -->
     <div class="col">
+      <section class="card" id="gsearch">
+        <form class="search-form" id="gForm" action="https://www.google.com/search" method="get" target="_top" role="search">
+          <input id="q" name="q" type="search" placeholder="Search Google" autocomplete="off" aria-label="Search Google">
+          <button type="submit">Search</button>
+        </form>
+      </section>
 
       <section class="card" id="sites" data-card="sites">
         <div class="card-head"><h2>Websites</h2></div>
@@ -955,6 +962,15 @@
   });
   updateConv();
 
+  /* ---------- Google search (opens in the full tab, even inside a preview frame) ---------- */
+  $('#gForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var q = $('#q').value.trim(); if (!q) { $('#q').focus(); return; }
+    var url = 'https://www.google.com/search?q=' + encodeURIComponent(q);
+    try { window.top.location.href = url; }
+    catch(err){ var w = window.open(url, '_blank', 'noopener'); if (!w) window.location.href = url; }
+  });
+
   /* =====================================================================
      WEATHER — Hong Kong Observatory (in HK) or Open-Meteo (elsewhere)
      Modes: auto (my location) · hk · city (saved search result)
@@ -1589,7 +1605,7 @@
   renderFavShell();
   setTimeout(loadActive, 300);
 
-
+  if (!mq.matches) $('#q').focus();
 })();
 </script>
 </body>
