@@ -975,7 +975,7 @@
      WEATHER — Hong Kong Observatory (in HK) or Open-Meteo (elsewhere)
      Modes: auto (my location) · hk · city (saved search result)
      ===================================================================== */
-  var WX_CACHE = 'sp.wx.cache.v4', WX_SET = 'sp.wx.set.v1', WX_MAX_AGE = 30 * 60 * 1000;
+  var WX_CACHE = 'sp.wx.cache.v5', WX_SET = 'sp.wx.set.v1', WX_MAX_AGE = 30 * 60 * 1000;
   var wxSet = store.get(WX_SET, null) || {mode: store.get('sp.wx.mode', 'auto') === 'hk' ? 'hk' : 'auto', city:null};
   var wxBusy = false, wxAgain = false;
 
@@ -992,15 +992,35 @@
   }
 
   function loadHK(){
-    return fetchJSON('https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=fnd&lang=en').then(function(j){
-      var days = (j.weatherForecast || []).slice(0, 9).map(function(f){
-        return { ds:f.forecastDate,
+    // HKO's nine-day product starts tomorrow. Add today's daily forecast
+    // from Open-Meteo for Hong Kong, then retain the first eight HKO days.
+    var hko = fetchJSON('https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=fnd&lang=en').then(function(j){
+      return (j.weatherForecast || []).map(function(f){
+        return {ds:f.forecastDate,
           img:'https://www.hko.gov.hk/images/HKOWxIconOutline/pic' + f.ForecastIcon + '.png',
           max:f.forecastMaxtemp && f.forecastMaxtemp.value, min:f.forecastMintemp && f.forecastMintemp.value,
-          rain:f.PSR ? 'Rain: ' + f.PSR : '', desc:f.forecastWeather || '' };
+          rain:f.PSR ? 'Rain: ' + f.PSR : '', desc:f.forecastWeather || ''};
       });
+    });
+    var today = fetchJSON('https://api.open-meteo.com/v1/forecast?latitude=22.3193&longitude=114.1694&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FHong_Kong&forecast_days=1').then(function(j){
+      var d = j.daily, w = WMO[d.weather_code[0]] || ['🌡️',''];
+      return {ds:d.time[0], emoji:w[0], desc:w[1],
+        max:Math.round(d.temperature_2m_max[0]), min:Math.round(d.temperature_2m_min[0]),
+        rain:d.precipitation_probability_max[0] == null ? '' : 'Rain: ' + d.precipitation_probability_max[0] + '%'};
+    });
+    return Promise.allSettled([hko, today]).then(function(res){
+      var future = res[0].status === 'fulfilled' ? res[0].value : [];
+      var first = res[1].status === 'fulfilled' ? res[1].value : null;
+      var hkToday = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Hong_Kong',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+      var key = function(ds){ return String(ds).replace(/-/g,''); };
+      future = future.filter(function(x){ return key(x.ds) > key(hkToday); });
+      if (!first && future.length){
+        // Do not invent today's conditions if the today provider is unavailable.
+        first = {ds:hkToday, emoji:'🌡️', desc:'Today’s forecast temporarily unavailable', max:'—', min:'—', rain:''};
+      }
+      var days = (first ? [first] : []).concat(future).slice(0,9);
       if (!days.length) throw new Error('no forecast returned');
-      return {place:'Hong Kong', source:'Hong Kong Observatory', days:days};
+      return {place:'Hong Kong', source:'Today: Open-Meteo · Next 8 days: Hong Kong Observatory', days:days};
     });
   }
   function placeName(lat, lon){
@@ -1045,7 +1065,7 @@
       var d = parseDay(x.ds);
       var icon = x.img ? '<img src="' + esc(x.img) + '" alt="' + esc(x.desc) + '">' : '<span>' + x.emoji + '</span>';
       return '<div class="tile wx" title="' + esc(x.desc) + '">' +
-        '<div class="t-title">' + (isToday(d) ? 'Today' : d.toLocaleDateString('en-GB',{weekday:'short'})) + '</div>' +
+        '<div class="t-title">' + (r.place === 'Hong Kong' ? (String(x.ds).replace(/-/g,'') === new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Hong_Kong',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).replace(/-/g,'') ? 'Today' : d.toLocaleDateString('en-GB',{weekday:'short'})) : (isToday(d) ? 'Today' : d.toLocaleDateString('en-GB',{weekday:'short'}))) + '</div>' +
         '<div class="t-sub">' + d.toLocaleDateString('en-GB',{day:'numeric', month:'short'}) + '</div>' +
         '<div class="icon">' + icon + '</div>' +
         '<div class="temp"><b>' + esc(x.max) + '°</b> <span class="lo">' + esc(x.min) + '°</span></div>' +
