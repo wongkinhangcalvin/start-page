@@ -975,7 +975,7 @@
      WEATHER — Hong Kong Observatory (in HK) or Open-Meteo (elsewhere)
      Modes: auto (my location) · hk · city (saved search result)
      ===================================================================== */
-  var WX_CACHE = 'sp.wx.cache.v3', WX_SET = 'sp.wx.set.v1', WX_MAX_AGE = 30 * 60 * 1000;
+  var WX_CACHE = 'sp.wx.cache.v4', WX_SET = 'sp.wx.set.v1', WX_MAX_AGE = 30 * 60 * 1000;
   var wxSet = store.get(WX_SET, null) || {mode: store.get('sp.wx.mode', 'auto') === 'hk' ? 'hk' : 'auto', city:null};
   var wxBusy = false, wxAgain = false;
 
@@ -1015,7 +1015,7 @@
       '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=10';
     return Promise.all([fetchJSON(url), name ? Promise.resolve(name) : placeName(lat, lon)]).then(function(res){
       var d = res[0].daily, days = [];
-      for (var i = 1; i < d.time.length && days.length < 9; i++){
+      for (var i = 0; i < d.time.length && days.length < 9; i++){
         var w = WMO[d.weather_code[i]] || ['🌡️',''];
         days.push({ ds:d.time[i], emoji:w[0], desc:w[1],
           max:Math.round(d.temperature_2m_max[i]), min:Math.round(d.temperature_2m_min[i]),
@@ -1027,13 +1027,17 @@
 
   function wxPlaceholder(){
     var html = '';
-    for (var i = 1; i <= 9; i++){
+    for (var i = 0; i < 9; i++){
       var d = new Date(); d.setDate(d.getDate() + i);
-      html += '<div class="tile wx"><div class="t-title">' + d.toLocaleDateString('en-GB',{weekday:'short'}) +
+      html += '<div class="tile wx"><div class="t-title">' + (i === 0 ? 'Today' : d.toLocaleDateString('en-GB',{weekday:'short'})) +
         '</div><div class="t-sub">' + d.toLocaleDateString('en-GB',{day:'numeric', month:'short'}) +
         '</div><div class="icon">☁︎</div><div class="temp"><span class="skel"></span></div></div>';
     }
     $('#wxRow').innerHTML = html;
+  }
+  function isToday(d){
+    var now = new Date();
+    return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
   }
   function renderWx(r){
     $('#wxPlace').textContent = '📍 ' + r.place;
@@ -1041,7 +1045,7 @@
       var d = parseDay(x.ds);
       var icon = x.img ? '<img src="' + esc(x.img) + '" alt="' + esc(x.desc) + '">' : '<span>' + x.emoji + '</span>';
       return '<div class="tile wx" title="' + esc(x.desc) + '">' +
-        '<div class="t-title">' + d.toLocaleDateString('en-GB',{weekday:'short'}) + '</div>' +
+        '<div class="t-title">' + (isToday(d) ? 'Today' : d.toLocaleDateString('en-GB',{weekday:'short'})) + '</div>' +
         '<div class="t-sub">' + d.toLocaleDateString('en-GB',{day:'numeric', month:'short'}) + '</div>' +
         '<div class="icon">' + icon + '</div>' +
         '<div class="temp"><b>' + esc(x.max) + '°</b> <span class="lo">' + esc(x.min) + '°</span></div>' +
